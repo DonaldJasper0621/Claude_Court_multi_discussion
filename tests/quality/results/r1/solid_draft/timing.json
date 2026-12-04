@@ -7,6 +7,11 @@
   "stages": {
     "panel": {
       "reached_at": 179.0
+    },
+    "judge": {
+      "reached_at": 788372.3
     }
-  }
+  },
+  "finished_at": "2026-12-04T07:29:29",
+  "seconds_total": 788473.5
 }

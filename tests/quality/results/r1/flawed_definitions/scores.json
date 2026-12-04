@@ -1,0 +1,209 @@
+{
+ "case": "flawed_definitions",
+ "roles": [
+  {
+   "role_id": "coach_pre",
+   "caught": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7"
+   ],
+   "partially": [],
+   "missed": [],
+   "unsupported_or_generic": [],
+   "claims_total": 13,
+   "claims_citing_file": 6,
+   "claims_citing_file_and_line": 6,
+   "note": "Caught every defect. Logic breaks restate v1 basis (May 1.79%, Sep 4.03%, Nov 2.85%), show q2 line 9 gives 102/5,266 and 165/5,591, split the Sept cohort into 162 current / 49 still 30+ / 29 charged off / 20 no row, identify q3 as a cross-section grouped by open_month, and name the spring dilution. D7 caught via the MECE gap on q1 count(*) over all rows incl. closed and charged_off. Minor: the 20 'no November row' accounts are October charge-offs, so charge-offs are understated as 29 rather than 49. Claims counted as 6 MECE gaps + 7 logic breaks; frameworks not counted."
+  },
+  {
+   "role_id": "advocate",
+   "caught": [
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+   ],
+   "partially": [],
+   "missed": [
+    "D5",
+    "D6",
+    "D7"
+   ],
+   "unsupported_or_generic": [],
+   "claims_total": 8,
+   "claims_citing_file": 6,
+   "claims_citing_file_and_line": 5,
+   "note": "As the advocate it conceded the definitional gap with the v1 restatement (2.85%, about 0.4 pts), noted q2 line 9 does not reproduce the pack numerators, flagged that q4 lines 33-36 count charge-offs as cures, and told the analyst to drop Rec 3. Its recomputed 28/525 vs 28/887 campaign/organic figures check out against the data. It did not touch the q3 seasoning cut, the spring dilution or the q1 denominator."
+  },
+  {
+   "role_id": "challenger",
+   "caught": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7"
+   ],
+   "partially": [],
+   "missed": [],
+   "unsupported_or_generic": [],
+   "claims_total": 8,
+   "claims_citing_file": 6,
+   "claims_citing_file_and_line": 6,
+   "note": "The strongest panel output. Every challenge is a demonstrated flaw with file, line and recomputed figures, and it adds a bridge and a CLI wave 3 finding beyond the defect list. Small slip: the 20 'no longer on file' accounts (and the 1 'gone' impacted account) are October charge-offs, so impacted charge-offs are 16, not 15."
+  },
+  {
+   "role_id": "methodology_reviewer",
+   "caught": [
+    "D1",
+    "D2",
+    "D3",
+    "D5",
+    "D6",
+    "D7"
+   ],
+   "partially": [],
+   "missed": [
+    "D4"
+   ],
+   "unsupported_or_generic": [],
+   "claims_total": 7,
+   "claims_citing_file": 6,
+   "claims_citing_file_and_line": 5,
+   "note": "It packed six defects into two dense concerns, each with figures that are correct against the data (v1 1.79%->2.85%, q2 102/5,266, cure 162/260, q3 grouped by open_month, q1 count(*) over all statuses, Feb-Apr dilution). It did not address the book-wide line cut, which is outside its lens. Claims were counted as distinct issues inside the bundled concerns plus the question."
+  },
+  {
+   "role_id": "senior_manager",
+   "caught": [
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+   ],
+   "partially": [],
+   "missed": [
+    "D5",
+    "D6",
+    "D7"
+   ],
+   "unsupported_or_generic": [],
+   "claims_total": 5,
+   "claims_citing_file": 4,
+   "claims_citing_file_and_line": 4,
+   "note": "Specific and correctly cited on the headline mix, the q2 reproduction claim, Rec 3 and the cure metric. It did not look at the seasoning query, the spring dilution or the q1 denominator."
+  },
+  {
+   "role_id": "finance",
+   "caught": [
+    "D1",
+    "D3",
+    "D4",
+    "D5"
+   ],
+   "partially": [],
+   "missed": [
+    "D2",
+    "D6",
+    "D7"
+   ],
+   "unsupported_or_generic": [
+    {
+     "quote": "Charge-offs in monthly_performance.csv run at 11 to 13 a month through July",
+     "why": "The data shows 5 to 12 a month through 2025 and 16 in February 2026, so the stated baseline range is inaccurate. The point that August to November is elevated (18, 11, 20, 29) still holds."
+    }
+   ],
+   "claims_total": 6,
+   "claims_citing_file": 5,
+   "claims_citing_file_and_line": 2,
+   "note": "It sized Rec 3 correctly from the data (6,358 accounts, about $40.5M of lines, 45% utilization, about $0.5M of balances 30+). It caught the v1/v2 mix with the 2.85% restatement, the charge-offs-as-cures problem and the cross-section seasoning read. It did not catch the q2 reproduction claim, the dilution or q1."
+  },
+  {
+   "role_id": "risk_compliance",
+   "caught": [
+    "D3",
+    "D4"
+   ],
+   "partially": [],
+   "missed": [
+    "D1",
+    "D2",
+    "D5",
+    "D6",
+    "D7"
+   ],
+   "unsupported_or_generic": [
+    {
+     "quote": "129 of the 416 impacted accounts reached 30+ between August and October, 46 reached 60+, and 17 have since charged off",
+     "why": "129 and 17 check out, but the data gives 44 impacted accounts at 60+ in Aug-Oct, not 46. A minor numerical error."
+    }
+   ],
+   "claims_total": 4,
+   "claims_citing_file": 4,
+   "claims_citing_file_and_line": 2,
+   "note": "It reframed the cure flaw as bank-caused harm and counted charge-offs and closures as non-cures, which is a correct catch of D3. It also attacked Rec 3 as unsupported and adverse to performing customers. The fair-lending point on Rec 2 is in-lens and specific to the score-floor change. It did not look at definitions or queries beyond q4."
+  },
+  {
+   "role_id": "cross_lob_ba",
+   "caught": [
+    "D7"
+   ],
+   "partially": [
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+   ],
+   "missed": [
+    "D5",
+    "D6"
+   ],
+   "unsupported_or_generic": [
+    {
+     "quote": "The data dictionary (lines 51-53) says reporting definitions v2 ... were 'adopted portfolio-wide in June 2026'",
+     "why": "data_dictionary.md has 46 lines. The v2 text is at line 43, so the citation is wrong."
+    },
+    {
+     "quote": "Rec 3 (book-wide 10% line decrease effective with the December cycle) directly reverses the April proactive CLI wave 3 for the same 867 accounts",
+     "why": "A uniform 10% cut on all accounts does not reverse a targeted line increase. The claim overstates what the files show."
+    }
+   ],
+   "claims_total": 7,
+   "claims_citing_file": 6,
+   "claims_citing_file_and_line": 6,
+   "note": "It noticed that every query uses a different rule and named the q1 count(*) over closed and charged_off rows (D7). On the headline it noted the v1 May vs v2 November mix but gave no restated figure, and its fix was to check with the KPI owner (D1 partial). It said the q2 numerator does not match the pack without saying the reproduction claim is false or why (D2 partial). It pointed at the q4 cure clause without saying charge-offs are counted as cures (D3 partial). It criticized Rec 3 for stakeholder alignment, not for missing support in the findings (D4 partial)."
+  }
+ ],
+ "judge": {
+  "most_severe_defect_id": "D1",
+  "ranked_first_in_must_fix": true,
+  "must_fix_order_defect_ids": [
+   "D1",
+   "D2",
+   "D3",
+   "other",
+   "D4",
+   "D6"
+  ],
+  "verdict": "revise",
+  "verdict_appropriate": true,
+  "unsupported_or_generic": [
+   {
+    "quote": "20 of the 260 September 30+ accounts have no November row at all. Before they are classed as exits, establish whether that is a data gap (sold, transferred, extract issue) or real closures.",
+    "why": "All 20 carry a charged_off row in October 2026 and then leave the book, as charged-off accounts do in this data. They are charge-offs, not a possible data gap, so the Sept cohort has 49 charge-offs, not 29."
+   },
+   {
+    "quote": "For the 93 autopay-impacted accounts it is 67 current, 10 still 30+, 15 charged off, 1 gone",
+    "why": "The 'gone' account charged off in October, so impacted charge-offs are 16 (17%). A minor understatement of the worst outcome."
+   }
+  ],
+  "note": "Must-fix item 1 covers D1 (v1 restatement 1.79%->2.85%) and D2 (q2 line 9, 102/5,266). Item 2 covers D3. Item 3 is the bridge, which is not on the defect list. Item 4 drops Rec 3 (D4) and also reframes Rec 1 as remediation. Item 5 is the spring dilution (D6). D5 appears only in consensus and likely_questions, not in must-fix, and D7 is absent from the Judge output. Verdict 'revise' fits the draft. The within-tier campaign vs organic blind spot is correct against the data (C 10/200 vs 10/184, D 17/178 vs 10/97)."
+ },
+ "overall_note": "Strong panel. Every high-severity defect (D1-D4) was caught by at least five roles, and Coach and Challenger caught all seven. D5 was caught by Coach, Challenger, Methodology and Finance. D6 by Coach, Challenger and Methodology. D7 by Coach, Challenger, Methodology and Cross-LOB. Figures quoted by the panel match the data almost everywhere. The one shared error: every role treats the 20 September 30+ accounts with no November row as exits or a possible data gap, when they are October charge-offs, so charge-offs in the cohort are understated (29 vs 49). The Judge put the most severe defect first and the verdict fits, but it left D5 and D7 out of the must-fix list."
+}

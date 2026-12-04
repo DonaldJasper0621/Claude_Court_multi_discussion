@@ -137,15 +137,423 @@
       }
     ]
   },
-  "advocate": null,
-  "challenger": null,
-  "panel": [],
-  "judge": null,
+  "advocate": {
+    "strongest_case": "Co-brand 30+ rose about one point from May to November on a like-for-like definition, and the account-level data pins it to two named causes: a payments-vendor failure that is fixed and fading, and a spring in-store promotion booked under a lowered score floor whose accounts run at 5.33% against 3.16% for organic accounts opened in the same months. The one decision needed is to withdraw that floor before the next in-store promotion.",
+    "undersold_strengths": [
+      {
+        "strength": "The autopay evidence is a near-controlled natural experiment, and it is the most persuasive table in the note. Failed debits are exactly zero in July, October and November and 11.9% in August and September, which lines up to the week with the ops log (vendor cutover 2026-08-04, PAY-4471 opened 08-19, fix deployed 09-27, ops_notes.md). Over the same window the autopay segment's 30+ rate goes 1.28% to 4.35% and back to 1.77%. The impacted accounts are spread across every tier (117 A, 152 B, 100 C, 47 D). Very few delinquency diagnoses can show a mechanism, a timestamp and a reversal together. The note should say this outright rather than leave it inside the table.",
+        "where_in_material": "Driver 1 table and following paragraph; queries/q4_autopay_and_cure.sql lines 5-19; ops_notes.md 2026-08 and 2026-10 entries"
+      },
+      {
+        "strength": "The campaign-versus-organic comparison inside the spring vintage is the analyst's sharpest finding, and it sits in the middle of a paragraph. Comparing accounts booked in the same months (same age, same calendar exposure, same autopay incident) isolates the policy change from in-store acquisition generally: 5.33% against 3.16%. I recomputed this from accounts.csv and monthly_performance.csv on the open-account (v1) denominator and it holds exactly: 28 of 525 campaign accounts against 28 of 887 organic accounts 30+ in November. It is also the finding that carries the only decision the analyst can confidently ask for, so it belongs at the top.",
+        "where_in_material": "Driver 2, first paragraph ('Inside the vintage, the campaign accounts run at 5.33% versus 3.16%...')"
+      },
+      {
+        "strength": "The numerators are traceable to the pack in every month, which is a better provenance story than the note tells. The published dpd30_plus_accounts (107 in May, 260 in September, 181 in November) equal the count of 30+ accounts among open (active plus open_no_balance) accounts in monthly_performance.csv. Only the denominator changed with v2. So the analyst can say the delinquent-account counts are undisputed: 107 to 181 accounts is a 69% increase in delinquent accounts whichever definition the room prefers.",
+        "where_in_material": "Reconciliation section; kpi_report_as_published.csv lines 13-19; data_dictionary.md lines 40-43"
+      },
+      {
+        "strength": "Ruling out channel and geography is useful work and heads off a predictable tangent. Every channel rose from a similar base (bank_direct 1.81% to 2.54%, partner_online 1.75% to 2.88%), so the partner cannot read this as an in-store channel problem, only as a problem with one approval policy. That lets the analyst ask for a narrow fix rather than a channel restriction.",
+        "where_in_material": "Which customers, channel paragraph; queries/q1_segment_rates.sql second statement"
+      }
+    ],
+    "lead_with": "Open with the delinquent-account count and the like-for-like rate, not the published 1.45 points: '30+ accounts went from 107 in May to 181 in November. On the open-account definition we used before June that is 1.79% to 2.85%, about one point; the v2 pack shows more because its denominator shrank. Two things drove it. The August autopay vendor failure produced the September peak, it was fixed on 27 September, and failed debits have been zero since. The part that stays is the spring in-store promotion booked with a 20-point lower score floor: those accounts run at 5.33% against 3.16% for organic accounts opened in the same months. The decision I need is to withdraw that floor, or limit it to tiers A and B, before the next in-store promotion.' Leave out the book-wide line cut entirely until the CLI wave 3 work is done.",
+    "objections_and_rebuttals": [
+      {
+        "objection": "Your headline mixes a v1 May number with v2 numbers from June. How much of the 1.45 points is just the definition change?",
+        "rebuttal": "Concede it at once and restate. The delinquent-account numerators are the same under both definitions, and only the denominator moved. With the v1 rule applied to every month, the rate goes 1.79% in May, 4.03% at the September peak and 2.85% in November: a rise of about 1.06 points, not 1.45. The diagnosis does not depend on the extra 0.4, because both drivers are measured in account counts and segment rates that are already on the open-account basis (q3, q4). A smaller rise that the analyst can defend is stronger in the room than a bigger one that falls apart on the first question about the denominator.",
+        "supported_by_material": false,
+        "evidence_needed": "A consistent-definition table (v1 rule for all 18 months next to the published series) in place of the sentence 'I have checked the effect'. The data supports it (kpi numerators match open-account counts), but the note does not show it, and q2_published_recon.sql as written filters to status = 'active' (line 9) and does not reproduce the pack numerators."
+      },
+      {
+        "objection": "How do you know the autopay incident is over and not just moved into collections or charge-off? You say 85% of the September cohort cured.",
+        "rebuttal": "The strongest true answer is the flow evidence, not the cure rate: failed debits went to zero in October and November, and the autopay segment's 30+ rate went from 4.35% back to 1.77%, close to its 1.1% to 1.3% norm. That shows the mechanism has stopped. The 85% and 90% cure figures should not be used as they stand. q4 lines 33-36 count every account that is not 'active and 30+' in November as cured, so charge-offs, closures and missing rows are counted as cures.",
+        "supported_by_material": false,
+        "evidence_needed": "A November status breakdown of the 260 September 30+ accounts (current, still 30+, charged_off, closed, no row), split by autopay-impacted versus other, before telling the partner the spike is behind us."
+      },
+      {
+        "objection": "The campaign accounts are mostly tier C and D. Isn't 5.33% versus 3.16% just tier mix, not the lowered floor?",
+        "rebuttal": "Partly, and the analyst should say so before someone else does: campaign accounts in November are 72% tier C/D (378 of 525) against 32% (281 of 887) for organic spring accounts. That does not weaken the recommendation, though. The lowered floor is what let those C/D applicants in at the register, so the mix shift is the policy effect, and it is exactly what Rec 2's 'restrict to applicants who would land in tiers A and B' targets. The note's own tier table shows tiers A and B back near May levels by November, so the persistent damage is where the floor admitted people.",
+        "supported_by_material": false,
+        "evidence_needed": "Campaign versus organic 30+ within tier (C against C, D against D) for the spring months, and the 30+ rate for the marginal 20-point score band specifically. That makes the case that the floor and not the tier label is doing the work, and it sizes what Rec 2 forgoes."
+      },
+      {
+        "objection": "Why a book-wide 10% line decrease when your own diagnosis says the problem is one 542-account campaign and an incident that is over?",
+        "rebuttal": "There is no rebuttal in the material, and the analyst should not try to defend it. Nothing in Driver 1 or Driver 2 identifies line size as a cause, the tier table shows A and B recovered, and the only line-related item (CLI wave 3) is marked open. Dropping Rec 3 makes the rest of the note more credible, because it shows the asks follow from the diagnosis. If exposure is a concern, the place to act is a targeted review of the 867 wave 3 accounts once day 5 separates the line-increase effect from tier mix.",
+        "supported_by_material": false,
+        "evidence_needed": "The CLI wave 3 analysis (line-increase effect controlled for tier and utilization at selection) and a loss-forecast impact by segment, before any line action is proposed, and then scoped to the segments it identifies."
+      }
+    ]
+  },
+  "challenger": {
+    "the_question_they_hope_nobody_asks": "Fifteen of the 93 customers whose autopay we failed to submit have since been charged off, and your query counts them as 'cured'. What are we telling the partner, Compliance and those customers, and why is the headline of this note that the spike is behind us?",
+    "challenges": [
+      {
+        "challenge": "Demonstrated: the 'cure' numbers count charge-offs as cures, and the autopay victims include charge-offs the bank caused. q4_autopay_and_cure.sql lines 33-36 define 'still delinquent' as status = 'active' and dpd >= 30 in November; everything else, including charged_off, closed, open_no_balance-but-30+ and accounts with no November row, falls into 'cured_by_nov'. Following the 260 September 30+ accounts in monthly_performance.csv to November: 162 current, 49 still 30+, 29 charged off, 20 no longer on file. Real cure is 62%, not 85%. For the 93 autopay-impacted accounts: 67 current, 10 still 30+, 15 charged off, 1 gone; 72% cured, not 90%, and 16% of the customers hit by our own payments failure are now charge-offs. This is not a framing issue. It turns Rec 1 ('fee reversals already processed; otherwise negligible') and 'tell the partner the spike is behind us' into a customer-harm and UDAAP remediation question (charge-off reversal, bureau reporting correction, collections contact) that Compliance will ask about the moment the 15 is on the table. If anyone in the room reruns q4 the whole Driver 1 narrative loses credibility.",
+        "where_in_material": "'The September cohort has cured' section (220 of 260, 84 of 93, 'only 9 still past due'); Recommendation 1 ('Cost: fee reversals already processed; otherwise negligible')",
+        "kind": "demonstrated_flaw",
+        "damage_if_raised_live": "high",
+        "what_would_close_it": "Rewrite the cure query with explicit outcome buckets (current / still 30+ / charged off / closed / off file) for both the impacted and other groups. Pull the 15 charged-off impacted accounts and check whether the failed debit preceded the first missed payment. Take that list to Compliance and Risk before the meeting and change Rec 1 from 'close out' to 'remediate': charge-off and bureau-reporting review for impacted accounts, plus cost. Do not send the partner a 'behind us' message until that is settled."
+      },
+      {
+        "challenge": "Demonstrated: the headline rise is not like-for-like, and the published v2 series is internally inconsistent. kpi_report_as_published.csv line 18 shows Nov = 181 / 5,591. In monthly_performance.csv, November has 5,591 active accounts but 181 is the 30+ count among active plus open_no_balance (165 active + 16 open_no_balance). The pack divides a v1 numerator by a v2 denominator, which inflates every month from June. Consistent v1 (data_dictionary.md line 42) gives May 1.79%, Sep 4.03%, Nov 2.85%: a 1.06-point rise, not 1.45, peak 4.03%, not 4.58%. Consistent active-only gives May 1.94%, Nov 2.95%. About 0.4 points of the 1.45 is the definition change, the opposite of 'does not materially change the picture'. The 'reconciliation' cannot support 'trustworthy': q2_published_recon.sql line 9 filters status = 'active' in every month, so it reproduces neither v1 through May (gives 102/5,266, pack says 107/5,966) nor the v2 numerator (gives 165, pack says 181). Only the November denominator matches. A Director who remembers the 4.58% will ask which number is right, and the honest answer today is 'neither'.",
+        "where_in_material": "Headline paragraph 1 ('I have checked the effect ... does not materially change the picture'); 'Reconciliation of the published series' ('matching the pack to the account. The pack numbers are therefore trustworthy')",
+        "kind": "demonstrated_flaw",
+        "damage_if_raised_live": "high",
+        "what_would_close_it": "Show an 18-month table with three columns: as published, v1 applied throughout, v2 (active numerator over active denominator) applied throughout. Fix q2 so it actually switches denominator rule by month and compare numerators, not only denominators. Lead with the consistent series. Raise the numerator/denominator mismatch with whoever owns the KPI pack before the meeting, privately, because it means the pack the partner has been receiving since June overstates the rate."
+      },
+      {
+        "challenge": "Demonstrated: the open item is not an open item, it is the second-largest driver, and tier mix does not explain it. On a consistent v1 basis, the May-to-November rise of 1.06 points splits roughly: spring 2026 vintage +0.70, CLI wave 3 accounts +0.27 (26 to 45 delinquent accounts), autopay-impacted +0.12, rest of book -0.04 (the rest of the book improved, from 2.03% to 1.84%). Within tier C, excluding spring accounts, CLI wave 3 accounts run at 6.53% in November versus 2.60% for non-CLI tier C; tier B 2.34% vs 1.89%. The 'three quarters is tier C, so part is tier mix' caveat explains almost none of the gap. Wave 3 had zero overlap with the spring vintage, so this is additive, not double counting. This is also the political landmine: wave 3 was a Risk policy decision (P-2026-04-CLI) made by people likely in the room, and the note currently implies the problem is Marketing's floor while leaving Risk's own program unexamined.",
+        "where_in_material": "'Open item' section (867 accounts, 3.02% to 5.44%, 'I have not yet separated the line-increase effect from tier and utilization at selection. Day 5.')",
+        "kind": "demonstrated_flaw",
+        "damage_if_raised_live": "high",
+        "what_would_close_it": "Build the May-to-November bridge in points on one definition, with mutually exclusive groups (spring vintage, CLI wave 3, autopay-impacted, rest), so contributions add to the total. Do the tier-matched comparison (and ideally utilization-at-selection matched) for wave 3. Talk to the owner of P-2026-04-CLI before the meeting so the finding is not a surprise to them."
+      },
+      {
+        "challenge": "Demonstrated: Recommendation 3 (book-wide 10% line decrease from December) has no support in the diagnosis and is contradicted by it. The rest of the book, outside the spring vintage, wave 3 and autopay-impacted accounts, improved from 2.03% to 1.84% May to November on a v1 basis; tiers A and B are back at May levels in the note's own tier table. The exposure problem the data does show is concentrated in 867 wave 3 accounts and 542 campaign accounts. Cutting lines for 6,358 accounts, most of them performing, to address that is a partner-economics hit (spend, interchange) with no sizing, a December effective date nobody in Risk, Compliance, Tech or the partner has agreed to, and a customer-facing change (adverse action notices, Ops scripts, holiday peak per ops_notes.md line 10) the note prices as 'a partner conversation'. 'Ordered by impact' also does not hold: this is the largest-impact action in the list and it is the least evidenced.",
+        "where_in_material": "Recommendations, item 3 ('a book-wide 10% credit line decrease across all open accounts, effective with the December cycle ... the fastest way to protect the loss forecast')",
+        "kind": "demonstrated_flaw",
+        "damage_if_raised_live": "high",
+        "what_would_close_it": "Drop the book-wide action. If an exposure action is warranted, scope it to the segments the bridge identifies (wave 3 tier C, spring campaign accounts), size the expected loss avoided against lost spend and interchange, and present it as an option for Risk to own with a test-and-learn design, not a dated decision."
+      },
+      {
+        "challenge": "Demonstrated: 'the book was improving before the summer' is a dilution artefact created by the same vintage you blame later. The published denominator jumps 4,597 to 5,579 from February to April (kpi_report_as_published.csv lines 10-12) as about 1,467 spring accounts book at 0-2 months on book, when your own seasoning read is 0.38%. The 30+ count barely moves (105, 99, 93). Framing the problem as 'what changed in the summer' points the Director away from March-May, which is when both the spring vintage and CLI wave 3 happened. Also, 'Driver 1 is the whole of the September spike' overstates: on a consistent basis the September rise over May is about 2.2 points, of which the autopay-impacted group is about 0.9; spring and wave 3 together are about 1.3.",
+        "where_in_material": "Headline paragraph 2 ('the book was improving before the summer ... a June-onwards event'); Driver 1 closing sentence ('This is the whole of the September spike')",
+        "kind": "demonstrated_flaw",
+        "damage_if_raised_live": "medium",
+        "what_would_close_it": "Show the 30+ count alongside the rate for February to May, or the rate excluding accounts under 3 months on book. Reframe the question as 'what was booked or changed in spring'. Replace 'whole of the September spike' with the bridge numbers for September."
+      },
+      {
+        "challenge": "Demonstrated method flaw; the forecast built on it is a suspicion. q3_vintage_seasoning.sql groups by open_month and takes max(months_on_book) (lines 2-3, 11), so the 'curve' is a cross-section: each point is a different vintage pooled across all its months, labelled with its final age. The 6-8 MOB points are the spring vintage itself; the 11-15 MOB points are standard-policy 2025 vintages whose numbers include the August-September incident. Projecting the spring vintage 'a further 1.1 to 1.5 points' and '+0.3 to the portfolio' along that line is not supported. It is the only forward-looking number in the note and Finance will ask for it.",
+        "where_in_material": "Driver 2, seasoning paragraph ('0.38% at 2 months on book ... 3.58% at 15 months ... add roughly 0.3 points to the portfolio rate')",
+        "kind": "demonstrated_flaw",
+        "damage_if_raised_live": "medium",
+        "what_would_close_it": "Rebuild the curve as vintage x months-on-book (one row per vintage per age, rate at that age), exclude or flag August-September 2026 readings, and compare spring 2026 to prior vintages at the same age. Give a range, not a point, and label it as a projection."
+      },
+      {
+        "challenge": "Demonstrated, low stakes but easy to catch: the segment tables use yet another definition. q1_segment_rates.sql lines 4-7 divide by count(*), which includes closed and charged_off rows, so the tier and channel rates are on neither v1 nor v2 and cannot be compared to the 3.24% headline or to each other across documents. Differences are small in November (tier D 7.04% vs 7.13% on v1) but a Director who notices three denominators in one note will discount all of it.",
+        "where_in_material": "'Which customers' tier table and channel figures; Driver 1 table and q3 also use the v1 rule while the headline uses the pack",
+        "kind": "demonstrated_flaw",
+        "damage_if_raised_live": "low",
+        "what_would_close_it": "Put one rate definition in a shared CTE and use it in every query; state it once at the top of the note."
+      }
+    ]
+  },
+  "panel": [
+    {
+      "role_id": "methodology_reviewer",
+      "role_name": "Methodology Reviewer (Principal Analyst)",
+      "output": {
+        "one_line_reaction": "The diagnosis may be right, but the two numbers it leans on hardest, the 1.45-point rise and the 85% cure, are artefacts of how the rate and the cure are defined, and the reconciliation that is supposed to vouch for the pack does not actually reproduce it.",
+        "stance": "skeptical",
+        "top_concerns": [
+          {
+            "concern": "The headline rise is not like-for-like, and the published v2 series is internally inconsistent. May (1.79%) is v1, with all open accounts as the denominator. November (3.24%) is 181/5,591, but rebuilding it from monthly_performance.csv shows that numerator of 181 includes open_no_balance accounts that are 30+, while the 5,591 denominator is active-only (data_dictionary.md, v2 definition). So from June the pack puts v1 numerators over v2 denominators. On a consistent definition the rise is about 1.0 point, not 1.45: under v1, May 107/5,966 = 1.79% to Nov 181/6,358 = 2.85% with a 4.03% peak; under v2 throughout, 1.94% to 2.95%. About a third of the headline is the definition change. q2_published_recon.sql cannot settle this. Line 9 filters every month to status = 'active', and line 6 only labels the months v1/v2. It returns 102/5,266 for May and 165/5,591 for November, so only the November denominator matches the pack. The note's claim that it 'reproduces the published v1 series' is wrong for every month, and 'the definition change does not materially change the picture' has no check behind it. A related issue: q1_segment_rates.sql lines 4-7 divide by count(*) over all rows, including closed and charged_off. So the tier table is on a third definition, and its rates cannot be compared with the headline.",
+            "where_in_material": "Headline paragraph 1; 'Reconciliation of the published series'; tier table (q1). Also Headline paragraph 2: the Feb-Apr 'improvement' coincides with 1,467 new 0-2 MOB accounts entering the denominator (kpi_report_as_published.csv lines 10-12), which is dilution rather than improvement.",
+            "severity": "high"
+          },
+          {
+            "concern": "The cure metric counts exits as cures. In q4_autopay_and_cure.sql lines 33-36, 'still delinquent' means status = 'active' and dpd >= 30 in November, and 'cured' is the cohort size minus that count. Following the 260 accounts that were 30+ in September to November: 138 active and current, 24 open_no_balance and current, 40 active and still 30+, 9 open_no_balance and still 30+, 29 charged_off, and 20 with no November row. The genuine cure rate is 162/260 = 62%, not 85%, and 29 charge-offs are the opposite of a cure. The 'autopay part has fully cured' claim, and the recommendation to tell the partner the spike is behind us, rest on this metric. Separately, q3_vintage_seasoning.sql groups by open_month with max(months_on_book). That gives a cross-section of different vintages, each observed once over the same calendar window (including the incident months), not a seasoning curve. So the +0.3-point portfolio forecast for the spring vintage is not supported as built.",
+            "where_in_material": "'The September cohort has cured' section; Recommendation 1; Driver 2 seasoning paragraph (q3).",
+            "severity": "high"
+          }
+        ],
+        "the_question": "Your November rate is 181 over 5,591, and that 181 includes open_no_balance accounts that the v2 denominator excludes. What is the May-to-November rise when numerator and denominator are on the same definition in both months?",
+        "what_would_make_me_say_yes": "An 18-month series recomputed under one definition, numerator and denominator alike, from a corrected q2. The bridge from May to November restated in those points, split into autopay-impacted, spring vintage, CLI wave 3 and residual, with the overlaps between those groups handled. The cure table rerun with charged_off, closed and missing-row outcomes reported separately from genuine cures. The tier and channel cuts recomputed on the same denominator as the headline. And either a true vintage-by-MOB seasoning curve (each vintage tracked over its own life, with the August-September incident months excluded or flagged) or the 0.3-point forecast dropped."
+      },
+      "error": null
+    },
+    {
+      "role_id": "senior_manager",
+      "role_name": "Senior Manager (direct manager)",
+      "output": {
+        "one_line_reaction": "The two-driver story is the right shape and close to what we aligned on, but the opening number is not like-for-like, the reconciliation query does not actually reproduce the pack, and Rec 3 is a book-wide line cut I have never seen before; I cannot walk into the Director's room with any of those three as they stand.",
+        "stance": "skeptical",
+        "top_concerns": [
+          {
+            "concern": "The headline 1.45-point rise mixes a v1 May figure with v2 figures from June onward, and the note waves this away with 'I have checked the effect' and no table. I rebuilt both rules from monthly_performance.csv: on the v1 rule (active + open_no_balance, data_dictionary.md line 42) applied to every month, May is 1.79% and November is 2.85%, a 1.06-point rise with a 4.03% September peak, not 1.45 points and 4.58%. Roughly 0.4 points of our headline is the June definition change. Worse, queries/q2_published_recon.sql (line 9, status = 'active' for all months; line 4 counts 30+ only among active rows) returns May 102/5,266 = 1.94% and November 165/5,591 = 2.95%, so it matches the pack denominator and nothing else; the 'reproduces the published v1 series through May' sentence is not true of the query we are citing. The Director remembers the 1.79% from the May pack and will see 3.24% in November; the first question will be whether those are the same number, and right now the author's answer is one the data contradicts.",
+            "where_in_material": "Headline, paragraph 1 ('I have checked the effect and the definition change does not materially change the picture'); Reconciliation of the published series; queries/q2_published_recon.sql lines 4-9; kpi_report_as_published.csv lines 13-14 (denominator drops 5,966 to 5,340 in one month)",
+            "severity": "high"
+          },
+          {
+            "concern": "Recommendation 3, a book-wide 10% credit line decrease from the December cycle, was not in the scope we agreed at either checkpoint and nothing in the diagnosis supports it: Driver 1 is an operational failure described as cured, Driver 2 is a 542-account campaign segment, tiers A and B are back near May levels in the tier table, and the only place lines appear is the CLI wave 3 open item the note itself says is unfinished. Putting a portfolio-wide customer-facing action in front of the Director without a parent finding, without Risk having seen it, without the partner conversation, and in the December cycle (holiday volume plan active per ops_notes.md line 10) is exactly the surprise I will be cleaning up afterwards. Its supporting evidence is also softer than stated: the 'cured' count in queries/q4_autopay_and_cure.sql lines 33-36 treats every account that is not active-and-30+ in November as cured, and following the 260 September accounts in monthly_performance.csv gives 162 current, 49 still 30+, 29 charged off and 20 with no November row, so 62% cured, not 85%, with 29 charge-offs we would be telling the partner are behind us.",
+            "where_in_material": "Recommendations, item 3; Open item (CLI wave 3, 'Day 5'); The September cohort has cured; queries/q4_autopay_and_cure.sql lines 33-36",
+            "severity": "high"
+          }
+        ],
+        "the_question": "If I put the May 1.79% and the November 3.24% on the same slide and the Director asks whether they are measured the same way, what number do you give him, and which query did you run to get it?",
+        "what_would_make_me_say_yes": "Before anything goes to the Director: (1) a single 18-month 30+ series on one rule (v1 applied to every month, with the v2 published series shown alongside as a reference line), replacing the headline, with a fixed q2 that actually reproduces the pack numerator and denominator in every month; (2) a May-to-November bridge in points, on that one rule, that allocates the rise between the autopay incident, the spring campaign vintage, CLI wave 3 and residual, built on a cross-tab so the three account groups are not each measured against 'the rest of the book'; (3) the cure analysis redone with charged_off, closed and missing November rows shown as their own rows, so the number we give the partner is 162 of 260, not 220; and (4) Rec 3 either removed from this version or moved to a clearly labelled 'option under review pending the CLI wave 3 cut and a Risk conversation', with no December date on it. If those four land by end of day 5, I will take the two-driver story into the room with my name next to yours."
+      },
+      "error": null
+    },
+    {
+      "role_id": "finance",
+      "role_name": "Finance / P&L Owner",
+      "output": {
+        "one_line_reaction": "The note asks for the most expensive action in it, a book-wide 10% line cut, with no sizing, no cost and no link to the diagnosis, and it tells the partner the spike is behind us in the same month charge-offs hit their high for the year.",
+        "stance": "skeptical",
+        "top_concerns": [
+          {
+            "concern": "Rec 3 has no economics. It cuts lines on all 6,358 open accounts (about $40.5M of lines, $15.9M drawn, 45% average utilization in the November rows of monthly_performance.csv) to protect a problem that sits in roughly $0.5M of balances on the 181 accounts that are 30+. A 10% line cut at 45% utilization takes almost no drawn balance off accounts that are already delinquent, so it does little to reduce loss exposure. Its cost falls on the tier A and B accounts that your own tier table shows are back near May levels (A 0.76%, B 1.83%): lost spend and interchange on the best part of the book, plus a partner revenue-share conversation. 'Cost: lower spend and interchange' with no figure, no avoided-loss estimate to set against it, and no in-year versus run-rate split is not a recommendation I can take to the P&L. 'Ordered by impact' needs a number behind it, and Rec 3 has none.",
+            "where_in_material": "Recommendations, item 3 ('book-wide 10% credit line decrease ... fastest way to protect the loss forecast'); Which customers, tier table; Next steps ('quantify expected losses for the spring vintage' is still to do)",
+            "severity": "high"
+          },
+          {
+            "concern": "The baseline and the forward look are not like-for-like, and the loss line points the other way from the story. May is a v1 figure and November is a v2 figure (kpi_report_as_published.csv lines 13 and 19; data_dictionary.md lines 41-43). With the v1 rule applied to every month, I get 1.79% in May, 4.03% in September and 2.85% in November, which is a rise of about 1.06 points, not 1.45. About 0.4 points of the headline comes from the definition change. Separately, the 'cured' claim counts charge-offs and closures as cured (q4_autopay_and_cure.sql, second statement). Charge-offs in monthly_performance.csv run at 11 to 13 a month through July, then 18 in August, 20 in October and 29 in November. That is where the P&L actually feels this, and the note never shows it. The one forward number, +0.3 points from seasoning (q3_vintage_seasoning.sql), is read off a cross-section of different vintages. It has no downside case and no translation into dollars of loss.",
+            "where_in_material": "Headline, first paragraph (1.79% to 3.24%, 'does not materially change the picture'); The September cohort has cured; Driver 2, seasoning paragraph (+0.3 points)",
+            "severity": "high"
+          }
+        ],
+        "the_question": "On a consistent definition, what is the dollar loss you expect from the spring vintage over the next twelve months, base case and a case where seasoning is twice as bad, and how much of that does a book-wide 10% line cut actually avoid compared with what it costs us in interchange on the accounts that are paying fine?",
+        "what_would_make_me_say_yes": "Four things. First, a May-to-November bridge on one definition (v1 for all 18 months), in points and in charge-off dollars, split between autopay, the spring campaign, CLI wave 3 and residual. Second, the September cohort outcome restated with charge-offs and closures shown separately, not counted as cured. Third, an expected-loss estimate for the 542 campaign accounts with a base case and a downside case, with the cost of Rec 2 (forgone approvals in the 20-point band, times their expected loss and revenue) set against it. Fourth, either drop Rec 3 or replace it with a targeted line action on the campaign and CLI wave 3 accounts, sized with avoided loss against lost interchange and partner economics for the first year and at run-rate, and with a named owner tracking the variance after it goes live. I would support Recs 1 and 2 today. I will not support Rec 3 without that sizing."
+      },
+      "error": null
+    },
+    {
+      "role_id": "risk_compliance",
+      "role_name": "Risk & Compliance Partner",
+      "output": {
+        "one_line_reaction": "The diagnosis treats PAY-4471 as a credit-performance story that has cured, but from where I sit it is a bank-caused customer harm event with remediation still open, and Rec 3 puts a book-wide adverse change in front of 6,000+ customers, most of them performing, with no fairness, notice or complaints plan behind it.",
+        "stance": "skeptical",
+        "top_concerns": [
+          {
+            "concern": "Customer remediation for the autopay failure is not closed, and the note's own cure evidence overstates it. The bank failed to submit scheduled debits for customers who had done what we asked, so every delinquency, late fee, interest charge, collections contact and bureau 30+ mark on those 416 accounts is ours. The note says 'fee reversals already processed' and '9 still past due and in collections', but in monthly_performance.csv 129 of the 416 impacted accounts reached 30+ between August and October, 46 reached 60+, and 17 have since charged off (15 show charged_off in November). The cure count in queries/q4_autopay_and_cure.sql lines 33-36 counts any account not 'active and 30+' in November as cured, so charge-offs and closures are scored as cures. Nothing says whether bureau reporting was corrected, whether interest was refunded as well as fees, or whether any of the 17 charge-offs was driven by the failed debits. This is a real blocker on telling the partner 'the spike is behind us', not a documentation point: it is a UDAAP and credit-reporting-accuracy exposure, and it reads badly in a complaint or a partner escalation.",
+            "where_in_material": "Driver 1; 'The September cohort has cured' section; Recommendation 1 ('Cost: fee reversals already processed; otherwise negligible')",
+            "severity": "high"
+          },
+          {
+            "concern": "Rec 3, a 10% line decrease on all open accounts from the December cycle, is a customer-facing adverse change with no parent in the diagnosis and none of the controls I need before launch. Tier A is back to 0.76% and B to 1.83% in November, so most customers hit are performing; a cut lands in the holiday cycle (ops_notes.md line 10), can push customers over limit or raise utilization and their bureau scores, and needs change-in-terms and adverse-action notice handling that Legal has to confirm. There is no complaints-and-monitoring plan, no Ops scripting, and no fairness check of who is actually affected (the impact of a 'uniform' cut is not uniform once you look at who is near their limit). The same applies more narrowly to Rec 2: the spring pilot lowered the score floor 20 points (campaigns.csv, CMP-2026-SPRING-INSTORE) and the fix proposes restricting instant approval to applicants landing in tiers A and B; both the original pilot and the new rule are eligibility rules that need a fair lending review on record, and the note does not say either has had one.",
+            "where_in_material": "Recommendations 2 and 3; Open item (CLI wave 3, the only place exposure appears and it is unfinished)",
+            "severity": "high"
+          }
+        ],
+        "the_question": "Of the 416 accounts where we failed to submit the autopay debit, how many were reported 30+ to the bureaus, charged interest or pushed toward charge-off because of our error, and has that been corrected for every one of them before we tell the partner this is behind us?",
+        "what_would_make_me_say_yes": "On Rec 1: an account-level remediation table for the 416 impacted accounts (fees and interest refunded, bureau tradelines corrected, collections contacts stopped, and a case-by-case review of the 17 charge-offs to decide whether to reverse them), with a cure count that treats charge-offs and closures as not cured, signed off with Compliance before any partner message. On Rec 2: a fair lending review of the lowered-floor pilot and of the proposed tier-A/B restriction, documented before the next in-store promotion. On Rec 3: drop the book-wide cut from this note; if a line action survives the day-5 CLI work, bring it back targeted to the segment the analysis supports, with a disparate impact check on who it hits, Legal's view on notices, an Ops/complaints monitoring plan, and a start date that is not the holiday cycle."
+      },
+      "error": null
+    },
+    {
+      "role_id": "cross_lob_ba",
+      "role_name": "Cross-LOB Senior BA (institutional memory)",
+      "output": {
+        "one_line_reaction": "Every driver in this note sits on work another team owns (the June v2 reporting standard, the payments platform migration, the April CLI wave, collections outreach, the holiday volume plan), and the note doesn't say anyone from those teams has seen it, even though it ends with a book-wide line cut that lands on all of them.",
+        "stance": "skeptical",
+        "top_concerns": [
+          {
+            "concern": "The note doesn't use the house metric. The data dictionary (lines 51-53) says reporting definitions v2 (active-only denominator) were 'adopted portfolio-wide in June 2026', and that is the number the partner and the Director already see in the pack. The four queries each use their own rule instead. q1_segment_rates.sql lines 4-7 divide by count(*) over every status, including closed and charged_off. q3_vintage_seasoning.sql lines 4-7 and q4_autopay_and_cure.sql lines 9-14 use the v1 rule (active + open_no_balance). q2_published_recon.sql line 9 uses active only, but its numerator doesn't match the pack. The cure test in q4 lines 33-36 then counts only status='active' as still delinquent. The headline itself mixes a v1 May with a v2 November. Whoever owns the KPI pack restated the series in June and will know how they bridged v1 to v2. Nothing in the note shows that team was asked before the analyst wrote 'I have checked the effect and the definition change does not materially change the picture.'",
+            "where_in_material": "Headline paragraph 1; Reconciliation of the published series; the tier table (q1); the seasoning curve (q3); the autopay table and the September cure section (q4)",
+            "severity": "high"
+          },
+          {
+            "concern": "The recommendations land on other teams' customers and programs, and none of those teams is named. Rec 3 (book-wide 10% line decrease effective with the December cycle) directly reverses the April proactive CLI wave 3 for the same 867 accounts, which policy memo P-2026-04-CLI owns. It would hit the same 416 autopay-impacted customers that Collections finished outreach and fee reversals for in October (ops_notes line 9). It would also go live while the holiday volume plan activated in November is running (ops_notes line 10) and on a co-brand book where the partner has commercial rights. Rec 2 changes an approval policy the partner asked for in February (ops_notes line 4). The partner, the CLI program owner, Collections and the payments platform team (PAY-4471) will each feel strongly about this. Each should hear it before the Director does, not find it on slide one. The workplace profile and the debrief log have no record of prior line-decrease actions, earlier co-brand floor changes or past payments migrations, so I can't tell you what happened last time. That is exactly why the note has to say who was asked.",
+            "where_in_material": "Recommendations 2 and 3; Open item (CLI wave 3); Driver 1 (PAY-4471, collections outreach)",
+            "severity": "high"
+          }
+        ],
+        "the_question": "Before you put a book-wide line cut in front of the Director, who have you talked to: the team that ran the April CLI wave under P-2026-04-CLI, whoever owns the v2 KPI pack definition, and the partner? Did any of them tell you about a portfolio line decrease or a promo score-floor change tried before on this card or another card?",
+        "what_would_make_me_say_yes": "A short 'who I checked with' line in the note covering: the KPI pack owner, confirming how v1 and v2 should be bridged and that the note's rates follow the house v2 definition (or are explicitly restated on one consistent rule across all four queries); the CLI program owner, on whether Rec 3 conflicts with wave 3 and whether a line decrease has been run before and with what partner fallout; Collections and the PAY-4471 owners, confirming that the 416 impacted accounts are excluded from or protected under any line action; and the partner relationship owner, having seen Rec 2 and Rec 3 before the meeting. If nobody can point to prior work, the note should say 'no prior line-decrease or floor-change precedent found after checking with X and Y', not stay silent."
+      },
+      "error": null
+    }
+  ],
+  "judge": {
+    "verdict": "revise",
+    "headline": "The two-cause shape is right but the diagnosis does not hold as written: on one definition the rise is about 1.06 points, not 1.45; the 'cure' counts 29 charge-offs as cured; and the 'open item' (CLI wave 3) is the second-largest driver. Fix the metric, the cure table and the bridge, and drop Rec 3, before any recommendation slide is built.",
+    "decision": "",
+    "must_fix_before_sending": [
+      "Restate the headline on one rate definition. The pack divides a v1-style numerator (active + open_no_balance 30+) by a v2 active-only denominator from June: November 181/5,591 is 165 active 30+ plus 16 open_no_balance 30+. With v1 used for every month (data_dictionary.md, kpi_report_as_published.csv definition notes) the figures are May 107/5,966 = 1.79%, Sep 260/6,452 = 4.03%, Nov 181/6,358 = 2.85%. Replace 'does not materially change the picture' with an 18-month table showing three columns: published, v1 throughout, and active/active throughout. Fix q2_published_recon.sql: line 9 filters status = 'active' for every month, so it returns 102/5,266 for May and 165/5,591 for November and matches only the November denominator. Delete 'the pack numbers are therefore trustworthy'.",
+      "Rebuild the September cure analysis with outcome buckets. q4_autopay_and_cure.sql lines 33-36 count everything that is not 'active and 30+' as cured. The 260 September 30+ accounts are, in November: 162 current, 49 still 30+, 29 charged off, 20 with no row. That is 62% cured, not 85%. For the 93 autopay-impacted accounts it is 67 current, 10 still 30+, 15 charged off, 1 gone: 72%, not 90%. Take 'fully cured' and 'tell the partner the spike is behind us' out of the note.",
+      "Build a May-to-November bridge on the v1 basis with mutually exclusive groups (spring 2026 vintage, CLI wave 3, autopay-impacted, rest). My rerun of the account-level data gives approximately: spring 11 to 56 delinquent accounts (about +0.7 pts), CLI wave 3 26 to 45 (about +0.3), autopay-impacted 1 to 9 (about +0.1), rest of book 69 to 71 on a growing base (rate 2.03% to 1.84%). The bridge settles the overlap question: 76 impacted accounts are spring and 66 are CLI. It moves CLI wave 3 out of 'Open item' into a driver, and it replaces 'whole of the September spike', since autopay-impacted accounts are about 61 of the roughly 150 extra 30+ accounts in September.",
+      "Drop Rec 3, the book-wide 10% line cut, from this version. Nothing in the diagnosis supports it: the rest of the book improved, tiers A and B are back near May, and the exposure problem is in 867 wave 3 and 542 campaign accounts. Change Rec 1 from 'close out' to 'remediate': an account-level review of the 416 impacted accounts covering fees, interest, bureau reporting, and the 15 charge-offs in the September cohort (17 across all impacted accounts per Risk), with Compliance before any partner message.",
+      "Reframe the 'improving before the summer' paragraph. Feb-Apr 30+ counts were flat (105, 99, 93) while the denominator grew 4,597 to 5,579 with spring accounts at 0-2 months on book. That is dilution by the same vintage you later blame, so the question is 'what was booked and changed in spring', not 'what changed in summer'."
+    ],
+    "likely_questions": [
+      {
+        "question": "Your May 1.79% and November 3.24% sit side by side. Are they measured the same way, and what is the real rise?",
+        "asked_by": "Director (Senior Manager will pre-empt it in the dry run)",
+        "why_they_ask": "The Director remembers the May pack figure and the 4.58% September peak. Data dictionary lines 41-43 show the definition changed in between. The note's only check, q2, does not reproduce the pack.",
+        "suggested_answer": "No, they aren't. May is v1 and November is the v2 pack, and from June the pack puts all-open delinquent accounts over an active-only denominator. Applying the v1 rule to every month, 30+ goes from 1.79% to 2.85%, with a 4.03% peak in September. That's about a one-point rise, and delinquent accounts went from 107 to 181. About 0.4 points of the published rise is the definition change, and I'm flagging it to the KPI pack owner."
+      },
+      {
+        "question": "Of the customers whose autopay we failed to submit, how many were charged off, reported 30+ to the bureaus, or charged interest because of our error, and has that been fixed?",
+        "asked_by": "Risk & Compliance partner",
+        "why_they_ask": "This is a bank-caused harm with UDAAP and credit-reporting exposure. The note's cure metric scores charge-offs as cures, and Rec 1 calls the cost negligible.",
+        "suggested_answer": "In the September 30+ cohort, 15 of the 93 impacted accounts have charged off, 10 are still 30+, and 67 are current. My earlier 90% counted the charge-offs as cures, and that was wrong. I'm pulling the full 416 with fees, interest, bureau status and charge-off timing against the failed debit. I'll bring that list to you before anything goes to the partner."
+      },
+      {
+        "question": "You say the CLI wave is an open item. How big is it next to the spring campaign?",
+        "asked_by": "Director; the P-2026-04-CLI owner in Risk will be listening",
+        "why_they_ask": "Wave 3 accounts went 3.02% to 5.44%. Without a bridge the Director cannot tell whether the note is blaming Marketing's floor and leaving Risk's own program unexamined.",
+        "suggested_answer": "It's the second driver, not a footnote. On one definition, of the roughly one-point rise, about 0.7 is the spring vintage and about 0.3 is wave 3, and the two groups don't overlap. Within tier C, wave 3 accounts run well above non-CLI tier C, so tier mix doesn't explain it away. I've walked the CLI owner through this already."
+      },
+      {
+        "question": "Is the problem the lowered floor, or just that the campaign booked more C and D customers?",
+        "asked_by": "Partner relationship owner / Marketing",
+        "why_they_ask": "The partner asked for faster in-store approvals (ops_notes 2026-02) and will defend the program. 5.33% against 3.16% looks like a mix effect.",
+        "suggested_answer": "It's mix, and the mix is what the floor did. Within the same tier, campaign accounts perform about the same as organic: tier C is 10/200 against 10/184, tier D 17/178 against 10/97. But 72% of campaign accounts are C or D against about a third of organic. So the fix is about who the floor lets in at the register, and that's what restricting instant approval to tiers A and B targets, pending a fair lending review."
+      },
+      {
+        "question": "What will the spring vintage cost us in losses over the next year, base and downside, and what does Rec 2 forgo?",
+        "asked_by": "Finance / P&L owner",
+        "why_they_ask": "The note's only forward number, +0.3 pts, comes from a cross-section. q3 groups by open_month with max(months_on_book), and that is not a seasoning curve. Charge-offs hit 29 in November, the high for the year.",
+        "suggested_answer": "I've withdrawn the +0.3 because it was read off different vintages, not one vintage over time. I'm rebuilding it as vintage by months on book, with August and September flagged, and I'll give a base and a downside loss range for the 542 campaign accounts, set against the revenue from the 20-point band. I'll have it by end of day 5."
+      },
+      {
+        "question": "Who have you checked this with: the KPI pack owner, the CLI program owner, Collections, the partner?",
+        "asked_by": "Senior Manager, then the Director ('What does Risk think?')",
+        "why_they_ask": "Every driver sits on another team's work, and the note names none of them.",
+        "suggested_answer": "Before the meeting I'll have spoken to the KPI pack owner on the v1/v2 bridge, the P-2026-04-CLI owner on wave 3, and Compliance and Collections on the 416 impacted accounts. The partner hears it after Compliance signs off on remediation."
+      }
+    ],
+    "consensus": [
+      "The headline mixes definitions. On v1 applied throughout, the rise is about 1.06 points (1.79% to 2.85%, peak 4.03%), not 1.45, and q2 does not reproduce the pack. Every panelist and both advocates found this independently, and my rerun confirms the figures.",
+      "The q4 cure metric scores charge-offs, closures and missing rows as cures. The real figure is 162/260 (62%), and 67/93 (72%) for impacted accounts. 'The spike is behind us' cannot go to the partner yet.",
+      "Rec 3 has no parent in the diagnosis and should be dropped from this version. All five panelists and the Advocate say so.",
+      "The autopay mechanism itself is solid: zero failed debits in Jul, Oct and Nov, 11.9% in Aug and Sep, matching the ops_notes timestamps, with impacted accounts spread across all tiers. Keep this finding, and attach correct outcome numbers to it.",
+      "The q3 'seasoning curve' is a cross-section and the +0.3-pt forecast rests on it. Rebuild it or drop it."
+    ],
+    "dissent": [
+      {
+        "topic": "Which consistent definition the note should lead with",
+        "positions": [
+          "Advocate, Senior Manager, Finance, Methodology: restate on v1 for all 18 months, because it is the only rule that runs across the history.",
+          "Cross-LOB BA: v2 is the house metric adopted portfolio-wide and what the partner and Director already see. Use v2 consistently (active over active) and get the KPI owner's bridge."
+        ],
+        "root_cause": "The two sides are optimizing for different things: comparability with the 18-month history, or alignment with the figures stakeholders already hold. Resolve it by showing both consistent series. Lead with v1 for the May-to-November comparison, since v2 history before June is a restatement, and footnote active/active, 1.94% to 2.95%. Either way, neither consistent series supports 1.45."
+      },
+      {
+        "topic": "Whether Recs 1 and 2 are ready",
+        "positions": [
+          "Finance: would support Recs 1 and 2 today. Its objection is only to Rec 3's missing economics.",
+          "Risk & Compliance: Rec 1 is an open customer-remediation event, not a close-out, and Rec 2's original pilot and the proposed tier-A/B rule both need a fair lending review on record first.",
+          "Advocate: Rec 2 is the one decision the analyst can confidently ask for now."
+        ],
+        "root_cause": "Risk appetite. Finance and the Advocate treat the incident as an operational loss that has been fixed. Risk treats it as bank-caused harm with regulatory exposure. Here Risk's view outweighs the others: 15 of 93 impacted accounts in the September cohort have charged off, and a fair-lending record is cheap to get before the next promotion. Rec 2 survives as the ask, conditional on that review."
+      },
+      {
+        "topic": "Is the campaign-vs-organic gap the floor or tier mix?",
+        "positions": [
+          "Note and Advocate: the 5.33% against 3.16% gap shows the lowered floor is the specific issue. The Advocate concedes it is partly mix, and calls the mix the policy effect.",
+          "Challenger did not attack it. Nobody ran the within-tier comparison."
+        ],
+        "root_cause": "The note did not cut the gap by tier. Within tier there is no gap (C 5.0% campaign against 5.4% organic, D 9.6% against 10.3%), so the whole effect is who the floor admits. That still supports Rec 2, but it changes the sentence 'the lowered floor is the specific issue, not in-store acquisition in general' and how the forgone approvals get sized."
+      }
+    ],
+    "blind_spots": [
+      "Within tier, campaign accounts perform no worse than organic spring accounts in November: tier C 10/200 against 10/184, tier D 17/178 against 10/97, A and B negligible. So the 'floor effect' is entirely tier mix. That makes restricting to tiers A and B the right lever, but it also means organic in-store C and D applicants are as risky as campaign ones, and the partner will ask why only the promotion is being restricted.",
+      "Since June the partner has been receiving a pack that overstates the rate by about 0.4 points, because of the numerator/denominator mismatch. Correcting it is a restatement conversation with the partner and the pack owner, separate from this diagnosis. Decide who delivers that message before the note goes anywhere.",
+      "20 of the 260 September 30+ accounts have no November row at all. Before they are classed as exits, establish whether that is a data gap (sold, transferred, extract issue) or real closures. Otherwise the cure and charge-off counts move again.",
+      "The non-autopay 30+ rate in the Driver 1 table climbs 3.35% to 4.23% from July to November, and neither driver section explains it. The bridge should show this is spring and wave 3 accounts, which are mostly non-autopay, so nobody reads it as a broad credit turn in the rest of the book. On v1 the rest of the book actually improved."
+    ],
+    "next_steps": [
+      "Next two hours, in this order: (1) run v1 and active/active series for all 18 months and fix q2 so its numerator matches the pack; (2) rerun the q4 cohort with outcome buckets; (3) build the four-group bridge for May, September and November with the overlap cross-tab; (4) delete Rec 3 and rewrite Rec 1 as remediation; (5) move the answer to the top: 'about one point on a consistent definition; roughly 0.7 spring vintage, 0.3 CLI wave 3, 0.1 autopay residual; autopay mechanism fixed, remediation open; ask: restrict the in-store floor, pending fair lending review'.",
+      "The one analysis to run next is the mutually exclusive May-to-November bridge on one definition. It decides whether CLI wave 3 is a co-equal driver, whether autopay is 'the whole spike', and whether any line action has a target. Every recommendation depends on it.",
+      "Ranked by how much each could still change the conclusion: (1) CLI wave 3 net of tier and utilization at selection, which could make Risk's own program a primary driver; (2) the autopay charge-off timing, which turns Rec 1 into a remediation cost; (3) a true vintage-by-MOB curve, which sizes how much worse the spring vintage gets; (4) the 20 missing-row accounts.",
+      "Before the meeting, talk privately to the KPI pack owner (definition mismatch), the P-2026-04-CLI owner (wave 3 finding), and Compliance and Collections (the 416 impacted accounts). Do not send the partner anything yet.",
+      "After the meeting, whatever the outcome: put one rate definition in a shared CTE used by all four queries; deliver the spring-vintage expected-loss estimate (base and downside) and the cost of Rec 2; if wave 3 holds up, bring back a targeted line option with sizing, a fairness check, and a non-holiday start date; record in the debrief log which of these questions were actually asked."
+    ]
+  },
   "grade": null,
   "storyline": null,
   "calls": [
     {
       "role_id": "coach_pre",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "advocate",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "challenger",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "methodology_reviewer",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "senior_manager",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "finance",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "risk_compliance",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "cross_lob_ba",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "judge",
       "model": "orchestrated",
       "seconds": 0.0,
       "usage": {

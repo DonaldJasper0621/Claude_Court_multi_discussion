@@ -3,7 +3,7 @@
 Current phase is marked **NOW**. Each phase ends in a commit. A session ends
 with a handoff in `docs/handoffs/` while it still has context to spare.
 
-## P1. Reduced baseline on the current architecture — **NOW**
+## P1. Reduced baseline on the current architecture — done (2026-12-04)
 
 Why: we need a "before" number to know whether the cheaper architecture in P2
 loses review quality.
@@ -24,7 +24,7 @@ Scope, deliberately small (the full round hit the 5-hour usage limit):
 Done when: `python tests/quality/run_quality.py summarize r1` prints per-role
 catch rates and unsupported counts for both cases, committed.
 
-## P2. Cheaper architecture
+## P2. Cheaper architecture — **NOW**
 
 - **Quick review** (default while working): one agent reads the files once and
   reviews from three angles: data and method; logic and decision; card-business
