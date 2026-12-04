@@ -279,3 +279,34 @@ project to every machine.
 - Whether to weight panel roles per mode (e.g. methodology_reviewer counts more
   in `method`) in the Judge's synthesis, or leave weighting to the Judge's
   judgment.
+
+## P2: two paths instead of one panel
+
+The original pipeline (Coach pre-pass, Advocate, Challenger, five panelists,
+Judge, Coach post-pass) is kept as `--pipeline legacy`. The P1 baseline
+(`tests/quality/results/r1/`) showed why it changed:
+
+- Cost. Every role with file access explored the data itself; one round of
+  three cases spent a five-hour usage window.
+- Catches were concentrated. The Challenger, the Coach pre-pass and the
+  methodology reviewer found nearly all planted defects; risk, cross-LOB and
+  finance found few and produced most of the unsupported points.
+- The Judge said `revise` to a sound draft on five points outside the defect
+  list.
+
+What replaced it:
+
+- **Quick review**: one agent, files read once, angles in sequence, then a
+  counter-angle that argues the draft is right and lists the points it
+  dropped. The counter-angle is the cheap version of the Advocate, aimed at the
+  false-alarm problem rather than at meeting prep.
+- **Full panel**: the evidence agent is the only one that reads files. The
+  others work from its facts sheet, which makes their claims checkable (fact
+  ids) and stops five agents re-running the same queries. Risk and compliance
+  joins only when the evidence pass reports customer impact.
+- **Judge calibration**: a must-fix item needs evidence and must change the
+  conclusion; otherwise it is a question or a next step. Empty is allowed.
+- The Coach pre-pass is gone from both paths. Its structure checks are part of
+  the logic angle; its storyline post-pass is available with `--storyline`.
+
+P3 measures whether this keeps the catches at a fraction of the cost.

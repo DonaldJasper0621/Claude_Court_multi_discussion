@@ -1,11 +1,21 @@
 # Rehearsal Room
 
 A pre-meeting rehearsal panel for a Business Analyst, built to live inside the
-projects you work on. A Coach maps your argument, an Advocate and a Challenger
-argue it, simulated stakeholders read it independently and can open your
-project's files to check the work, and a Judge turns everything into a brief:
-what to fix, what you will be asked, how to answer. For practice cases, the
-Judge also grades your diagnosis against a sealed answer key.
+projects you work on. Two paths:
+
+- **Quick review** (default, while you work): one reviewer reads your project
+  files once and checks the work from three angles (data and method, logic and
+  decision, business and economics; risk and compliance too when customers are
+  affected), argues against its own points, and tells you what to fix and what
+  you will be asked.
+- **Full panel** (before an important meeting): an evidence agent reads your
+  files once and writes a facts sheet; a Challenger and two stakeholders for
+  the meeting's stage react to it independently; a Judge turns everything into
+  a brief: what to fix, what you will be asked, how to answer. For practice
+  cases, the Judge also grades your diagnosis against a sealed answer key.
+
+A must-fix item has to cite evidence and change the conclusion; a sound draft
+gets `go`.
 
 Why it is built this way: [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -72,6 +82,9 @@ in Claude Code and start with its `README.md`. Build more cases with
 Run outputs go to `<project>/.rehearsal/sessions/` and are never committed.
 
 ## Other ways to run the same pipeline
+
+Both of these still run the pre-P2 pipeline (Coach pre-pass, Advocate,
+Challenger, five panelists, Judge); they move once P3 sets the defaults.
 
 - **Web app** (https://claude.ai/artifact/4gwYTmavK8DDqwSZTnFvAp): a chat-style
   page for the paste-in case, when there is no project to point at. Runs on

@@ -24,7 +24,7 @@ Scope, deliberately small (the full round hit the 5-hour usage limit):
 Done when: `python tests/quality/run_quality.py summarize r1` prints per-role
 catch rates and unsupported counts for both cases, committed.
 
-## P2. Cheaper architecture — **NOW**
+## P2. Cheaper architecture — done (2026-12-04)
 
 - **Quick review** (default while working): one agent reads the files once and
   reviews from three angles: data and method; logic and decision; card-business
@@ -41,13 +41,30 @@ catch rates and unsupported counts for both cases, committed.
 Done when: both paths run end to end through `/rehearse`, tests pass, and the
 skill documents when to use which.
 
-## P3. Same test on the new architecture
+## P3. Same test on the new architecture — **NOW**
 
 Same two cases plus `flawed_causality`, same scorer. Compare with P1 on catch
-rate by tier, unsupported points, citation rate, Judge ranking, time, and
-tokens per run.
+rate by tier, unsupported points, citation rate, Judge verdict and ranking,
+time, and agents per run. Run from a fresh session; at most 4 subagents at
+once; stop and write a handoff if a usage window runs out.
 
-Done when: a comparison table is committed and the defaults are set from it.
+Steps (each scorer and role is one subagent, prompt as in the skill's step 3):
+
+1. **Judge only** (isolates the calibration rule, 2 Judges + 2 scorers):
+   `run_quality.py rejudge r1 <case> r1j` for flawed_definitions and
+   solid_draft; run the Judge; `next r1j <case>`; `score r1j <case>
+   --judge-only`; run the scorer.
+2. **Full panel** (round `r2`): `prepare r2 --pipeline full`, then per case
+   evidence → `next` → panel → `next` → Judge → `next` (DONE) → `score` → scorer.
+   About 5 agents + 1 scorer per case.
+3. **Quick review** (round `r3`): `prepare r3 --pipeline quick`; one reviewer
+   per case → `next` → `score` → scorer.
+4. `summarize` each round; `compare r1 r2`, `compare r1 r3`; write the
+   comparison table (include r1j's verdicts) to
+   `tests/quality/results/p3_comparison.md` with a short reading.
+
+Done when: the comparison table is committed and the defaults are set from it
+(skill default path; whether `legacy` and the web app's pipeline change).
 
 ## P4. Handoff scaffolding for work projects
 

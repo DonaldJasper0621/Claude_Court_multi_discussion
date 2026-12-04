@@ -25,7 +25,8 @@ rehearsal/                  the package
   schemas.py                output contracts (single source of truth; the app embeds the JSON Schema)
   config.py                 discovery: REHEARSAL_ROOT > nearest .rehearsal/ > bundled assets; `init_project`
   engine.py                 Prompts (shared prompt assembly), async API runner, context_block, read_answer_key
-  staging.py                staged runner driven by an orchestrator (the skill): prompt files in, JSON out
+  staging.py                staged runner driven by an orchestrator (the skill): prompt files in, JSON out;
+                            pipelines quick | full | legacy
   report.py + templates/    HTML report
   cli.py                    rehearse run|stage|init|install-skills|where|modes|roles|sessions|debrief
 app/template.html           web app source; app/dist/index.html is built by scripts/build_app.py
@@ -38,11 +39,12 @@ tests/                      pytest, mock backend, no network
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 24 tests
+pytest                                   # 32 tests
 python scripts/build_app.py              # rebuild app/dist/index.html, then republish to the artifact URL in README
 rehearse init <dir>                      # give a project its own .rehearsal/ and skills
 rehearse where                           # which config/project/sessions are in use
-rehearse stage init -m review -i docs/x.md -c analysis/   # what /rehearse drives
+rehearse stage init -m review -i docs/x.md -c analysis/   # what /rehearse drives (quick review)
+rehearse stage init -m preread -i docs/x.md -c analysis/ --pipeline full   # full panel
 ```
 
 ## Conventions
