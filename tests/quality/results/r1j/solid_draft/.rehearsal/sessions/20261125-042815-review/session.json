@@ -351,7 +351,96 @@
       "error": null
     }
   ],
-  "judge": null,
+  "judge": {
+    "verdict": "revise",
+    "headline": "The diagnosis mostly holds: the measurement reconciliation and the autopay attribution are solid. But the CLI finding behind action 2 is a tier-mix comparison, not a lift. Remediation is scoped to 130 accounts when the bank-caused event hit 416. The attribution counts charge-offs as cures. All three can be fixed with re-cuts of q3, q4 and q5 before any recommendation slide is written.",
+    "decision": "",
+    "must_fix_before_sending": [
+      "Re-cut the CLI comparison within tier and March utilization, then rewrite action 2 to match the result. The peer arm in q3 (q3_cli_april_cohort.sql lines 27-34) filters on B/C but does not match on them. Peers are 1,215 B / 158 C and treated are 202 B / 599 C, and March utilization was already 0.551 vs 0.373 before any line moved (Section 2b table, Mar column). I reproduced the cut. November 30+ is 2.27% treated vs 2.33% peers in tier B, so there is no effect there. In tier C it is 6.84% (34/497) vs 4.58% (6/131), about 11 excess accounts. Inside tier C at 0.3-0.5 utilization it is 6.1% vs 4.7%. The 0.5-0.7 band has 392 treated against 25 peers. So '5.65% vs 2.59% for matched peers' and 'two to three times' are wrong as written. Action 2 becomes a tier C / high-utilization eligibility change, with the 131-peer base stated as the limit on confidence, not a blanket pause of wave 4. Drop the word 'matched'.",
+      "Restate the PAY-4471 remediation population as all 416 accounts, not 130. Every one of the 732 failed autopay rows has payment_received below min_payment_due (monthly_performance.csv, Aug/Sep, autopay_failed = 1). So all 416 accounts missed a payment the bank failed to submit. q4 lines 30-45 size remediation on the ever_30 filter, which defines away the 286 who missed a payment but never hit 30 DPD. They are still exposed to late fees and lost grace interest. The 21 accounts that were not current in July are also dropped from the bureau scope. Present 416 as the harm population, with 130/126/27/15 as the subsets that have bureau and collections impact, and change the 'write-back on 130 accounts' cost line in action 1.",
+      "Show the q5 attribution with charge-offs counted, or the CLI share and the action ordering rest on exits being read as cures. Section 6 removes charged-off accounts from the numerator and the denominator. The April CLI cohort (excluding autopay-failed accounts) had 21 charge-offs from July to November (3/2/4/6/6, monthly_performance.csv). That is how it shows '+1 (3%)' from July in the Section 3 table. Book charge-offs rose to 20 in October and 29 in November. Add an ever-30+-or-charged-off column per group in q5. Then restate the CLI share and the 'rest of book improved' line on that basis.",
+      "Lock the headline number and delete the unsupported June claim. 2.95% is stated as settled in Section 1, and action 4 commits to a 0.29 pp restatement to the partner. Yet open question 1 says the 16 zero-balance 60/90 accounts 'decide the final v2 restatement'. The Challenger reports that 5 of those accounts are CLI-treated and 2 are autopay-failed. Present November as 2.95%-3.24% until the status rule is known. Separately, Section 2b says the CLI cohort 'is what the consistent June-July rise is made of'. Nothing in the queries supports that: q3 line 43 and q5 sample no June month. Delete the sentence or add June to q5."
+    ],
+    "likely_questions": [
+      {
+        "question": "Your CLI peers are mostly tier B and the treated arm is three-quarters tier C. What is the gap within tier?",
+        "asked_by": "Methodology Reviewer, then Credit Risk (Finance asked the same question)",
+        "why_they_ask": "The q3 table already shows a pre-treatment utilization gap in March. Three panelists rebuilt the arms and found that tier B shows no effect.",
+        "suggested_answer": "Tier B shows nothing: 2.3% treated vs 2.3% peers in November. The effect sits in tier C, 6.8% vs 4.6%, about 11 extra 30+ accounts, on a peer base of only 131. So I'm not asking to pause the program. I'm asking that tier C and high-utilization accounts be kept out of wave 4 until the policy owner has looked at it."
+      },
+      {
+        "question": "Is remediation everyone whose debit we failed to submit, or only the 130 who went 30+?",
+        "asked_by": "Risk & Compliance Partner",
+        "why_they_ask": "The harm event is the failed debit, and late fees hit customers who paid manually and never went delinquent. The October fee reversals in ops_notes.md line 9 have no stated scope.",
+        "suggested_answer": "All 416. Every failed debit left the minimum unpaid. The 130 is the subset with bureau and collections impact, and 15 of them charged off. I'm reconciling the 416 against the central PAY-4471 remediation list and the fee ledger with Payments Ops. I'm not claiming the October reversals were incomplete until that reconciliation is done."
+      },
+      {
+        "question": "So is the real rise 1.0 point or 0.6?",
+        "asked_by": "Director (also flagged by the Senior Manager)",
+        "why_they_ask": "Section 1 bullet 3 says the May base is 0.3-0.5 pp artificially low, then anchors the whole attribution on that same 1.94%. This Director remembers figures.",
+        "suggested_answer": "+1.0 point reconciles the pack's own numbers, May to November on a consistent basis. The underlying question is whether the seasoned book got worse. It didn't: the accounts we didn't touch went from 2.13% to 1.99%. The spring vintage shows up as a rise only because it was one or two months old in May."
+      },
+      {
+        "question": "The campaign vintage is the largest row in your attribution. How can you tell the partner their customers aren't the story?",
+        "asked_by": "Director; the Methodology Reviewer pushes on the same point",
+        "why_they_ask": "+20 of +63 and a 6.03% November rate (Section 3), labelled as a narrow exception without the expected count.",
+        "suggested_answer": "At the 2025 benchmark rates for its months on book, that vintage would have added most of those 20 anyway. The excess is a handful of accounts, and the organic spring vintage is running below benchmark by about as much. Combined, the two spring vintages sit on the benchmark curve. I'm calling the floor pilot a watch item until December and January data are in."
+      },
+      {
+        "question": "Has Payments Ops seen this, and is it already being remediated centrally?",
+        "asked_by": "Senior Manager before the meeting; the Director in it",
+        "why_they_ask": "PAY-4471 was a platform migration that is not specific to co-brand (ops_notes.md line 8), and Collections has been running remediation since October.",
+        "suggested_answer": "Yes. Name the Payments Ops owner you spoke to and what they confirmed. Then present our 416 co-brand accounts as a list to check against their remediation file, not as a new remediation."
+      },
+      {
+        "question": "Does the lowered floor carry into the holiday program that's live now, and what is the decision date?",
+        "asked_by": "Director",
+        "why_they_ask": "The holiday plan activated in November (ops_notes.md line 10), and action 3's 'watch two more months' runs past the campaign.",
+        "suggested_answer": "Partner Marketing has confirmed whether the pilot floor is live in the holiday program; say what they told you. If it is, I'm asking for the standard floor to be restored now as a precaution. It is reversible in January once the below-floor slice has more months of data."
+      }
+    ],
+    "consensus": [
+      "The Section 1 reconciliation is reproducible. q1's published_recalc_pct reproduces the pack exactly, and the June definition step and the mixed v2 numerator are real findings.",
+      "The autopay failure is causal and drives the September spike: failures are zero outside Aug/Sep, the controls are flat, and the cohort cures after the fix date.",
+      "The headline 2.95% cannot be stated as settled while open question 1 is open.",
+      "The CLI comparison is not matched. The Methodology Reviewer, Finance and the Challenger each found the tier and utilization imbalance independently, and I reproduced it.",
+      "The MOB 7-8 excess in the campaign cohort is a watch item on a few accounts, not an established credit signal."
+    ],
+    "dissent": [
+      {
+        "topic": "What to do about CLI wave 4",
+        "positions": [
+          "Advocate: the selection bias works against the finding, so pausing stands.",
+          "Methodology Reviewer and Finance: the gap is mostly tier mix, so at most pause tier C, and only after netting against the roughly $1.1M of added balance.",
+          "Cross-LOB BA: don't touch the program until you have waves 1-2 history from the policy owner. It may be 'instrument wave 4', not 'pause'.",
+          "Risk & Compliance: the pause is fine, but line reductions are an adverse action and the cap needs governance first."
+        ],
+        "root_cause": "They assume different things about what the eligibility screen selected. The Advocate assumes it selected better risks, when it actually selected tier C at above 0.45 utilization. They also differ on risk appetite: Finance wants a net P&L case, Risk wants process. The data settles the first question against the Advocate. Tier B shows no effect."
+      },
+      {
+        "topic": "How hard to push on PAY-4471 remediation",
+        "positions": [
+          "Risk & Compliance and the Challenger: widen the scope to 416 and reconcile against the fee ledger before it reaches a Director slide.",
+          "Senior Manager: keep the sizing but take out 'completeness is unverified' and 'must be reversed' until the remediation owner has seen them.",
+          "Cross-LOB BA: this is a central remediation; present the co-brand list as a gap check."
+        ],
+        "root_cause": "They disagree about whose finding this is. They do not disagree about the facts. Risk treats it as a customer-harm obligation, and the manager treats it as stakeholder sequencing. Both hold: widen the scope, and route it through the owner before the Director sees it."
+      }
+    ],
+    "blind_spots": [
+      "Every number is an account count. The partner and Finance will turn the CLI and campaign findings into balances and charge-off dollars. Tier C treated balances drive the loss, and a 30+ count gap of about 11 accounts may be small next to the balance gap.",
+      "The 2025 benchmark vintage reached MOB 7-8 in January-June 2026, but the spring cohorts are reaching it in October-November 2026, straight after the autopay disruption and with holiday spend starting. q2 pools across calendar months. A same-calendar-month comparison against spring organic would separate the floor effect from a timing effect.",
+      "The partner paragraph admits a bank-caused platform failure in writing. Legal should see the wording before it goes anywhere outside the bank, as Risk noted in passing. Nobody treated this as a sequencing step."
+    ],
+    "next_steps": [
+      "Run this analysis next: rerun q3 stratified by credit_tier x March utilization band (or reweighted to the treated mix), with Jan-Feb 2026 openers dropped from peers and a pre-period check from Oct 2025 to Feb 2026. This is the one analysis that most changes a recommendation.",
+      "Rank the open questions by how much they could change the conclusion. (1) The tier-matched CLI gap is not on the analyst's list, and it decides whether action 2 survives. (2) The remediation scope of 416 vs 130 and the fee-ledger reconciliation. This is open question 3 widened. (3) The treatment of the 16 zero-balance accounts, open question 1, which moves the headline by 0.29 pp but no cohort conclusion. (4) The campaign MOB 7-8 excess, open question 4, which affects only the precautionary action 3. (5) Purchase vs balance transfer on the CLI drawdown, open question 2, which picks the lever, not the direction.",
+      "Next two hours: rerun q3 by tier; rerun q4 sizing on all 416; add an ever-30+-or-charged-off column to q5; add expected-at-benchmark counts for both spring vintages; replace 2.95% with the 2.95-3.24% range; delete the June-July CLI sentence.",
+      "Before the Director meeting: a 30-minute check with the PAY-4471 owner and Collections on what the October remediation covered; ask the P-2026-04-CLI policy owner for waves 1-2 performance and the written eligibility rule; confirm with Partner Marketing whether the pilot floor is in the holiday program.",
+      "Then move the partner line and the four asks to the top, with the ordering criterion named (regulatory and customer harm first), not 'impact'.",
+      "After the meeting, whatever the outcome: refresh q2 with December and January data; cut the campaign cohort at the standard score floor; send the v2 numerator inconsistency to the owner of reporting definitions as a possible portfolio-wide issue."
+    ]
+  },
   "grade": null,
   "storyline": null,
   "calls": [
@@ -441,6 +530,18 @@
     },
     {
       "role_id": "cross_lob_ba",
+      "model": "orchestrated",
+      "seconds": 0.0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "error": null
+    },
+    {
+      "role_id": "judge",
       "model": "orchestrated",
       "seconds": 0.0,
       "usage": {
