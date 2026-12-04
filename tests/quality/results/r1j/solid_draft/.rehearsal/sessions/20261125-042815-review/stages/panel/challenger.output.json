@@ -1,0 +1,40 @@
+{
+  "the_question_they_hope_nobody_asks": "Your CLI peer arm is 88% tier B and your treated arm is 75% tier C. When you compare tier B to tier B, does the line increase show any effect at all, and if not, why is the recommendation to pause the whole program rather than to ask why 599 tier C accounts at 45%+ utilization were made eligible?",
+  "challenges": [
+    {
+      "challenge": "Remediation is scoped to the wrong population. Action 1 reverses fees and interest only on the 130 accounts that reached 30+ DPD, but the harm is the missed payment, not the 30-day bucket. In monthly_performance.csv every one of the 732 failed autopay rows (359 Aug, 373 Sep) has payment_received below min_payment_due, so all 416 accounts missed a payment because the bank did not submit the debit. 286 of the 416 never reached 30 DPD Aug-Nov, yet a missed minimum is exactly what triggers a late fee and loss of grace-period interest. Sizing remediation at 130 and calling the cost a 'write-back on 130 accounts' understates the customer harm by about 3x. Compliance in the room will treat that as the analyst defining away two-thirds of the affected customers. The 126-of-130 bureau scope is a second, smaller version of the same mistake: the 4 not current in July still had a bank-caused missed payment added on top. Whether fees were actually posted on the 286 is not in this dataset, so the fee amount is a suspicion; the missed payment on all 416 is demonstrated.",
+      "where_in_material": "Section 2c 'Remediation sizing' (130 / 126 / 27 / 15); Section 5 action 1 ('Fee and interest reversal on all 130 ever-30+ accounts', 'bureau correction ... on the 126'); q4_autopay_failure_cohort.sql lines 30-45 (ever_30 filter defines the population).",
+      "kind": "demonstrated_flaw",
+      "damage_if_raised_live": "high",
+      "what_would_close_it": "Restate the remediation population as all 416 accounts with a failed debit in Aug/Sep: fee and interest reversal for every failed cycle regardless of bucket, bureau review for any account reported late in Aug-Nov, and individual review of the 15 charge-offs and 27 still-60+. Pull the fee ledger to size the dollars for the 286 who never hit 30. Present 130 only as the subset with bureau and collections impact."
+    },
+    {
+      "challenge": "The CLI 'matched peer' comparison is not matched on tier or on pre-treatment utilization, and once tier is held constant the tier B effect disappears. Recomputed from q3's own population: the peer arm is 1,215 tier B / 158 tier C, the treated arm 202 B / 599 C. March utilization was already 0.551 vs 0.373 before any line moved (q3 table, Mar column; treated minimum 0.45). By tier, November 30+ rate: tier B treated 2.27% vs tier B peers 2.33%, no difference; tier C treated 6.84% vs tier C peers 4.58% (131 active peers). Ever-30+-or-charged-off Apr-Nov: tier B 8.9% vs 7.7%, tier C 23.9% vs 9.5%. The headline '5.65% vs 2.59% for matched peers' is mostly a tier-mix comparison. The real finding is narrower and more useful: the tier C slice of wave 3 deteriorated; tier B did not. Action 2 ('pause wave 4') is too broad for that evidence and invites Credit Risk to dismiss the whole section the moment they ask whether it is tier-adjusted.",
+      "where_in_material": "Section 2b table and 'matched peers' wording; Section 5 action 2; q3_cli_april_cohort.sql lines 24-34 (peer arm filters tier B/C but does not match on mix or March utilization).",
+      "kind": "demonstrated_flaw",
+      "damage_if_raised_live": "high",
+      "what_would_close_it": "Re-run q3 split by credit_tier and with a March-utilization band (or reweight peers to the treated tier x utilization mix). Rewrite action 2 as 'exclude tier C and accounts above [X]% utilization from wave 4; tier B shows no measurable effect', and state the tier C peer base (131 actives) as the limit on confidence."
+    },
+    {
+      "challenge": "Charge-offs are excluded from numerator and denominator, and the attribution counts a stock of 30+ accounts, so exits through charge-off read as improvement. This distorts exactly the rows the argument leans on. The CLI group in q5 had about 21 charge-offs from July to November (3/2/4/6/6), which is how it shows only '+1 (3%)' Jul-Nov: its worst accounts left the numerator. In the q3 arms, 21 of 801 treated charged off Apr-Nov vs 12 of 1,373 peers, none of it in the 5.65% vs 2.59%. The autopay cohort's November 'cure' to 3.53% coincides with all 15 of its charge-offs landing in November. 'Rest of book improved, 64 to 57' sits on about 50 charge-offs over the same window. 'Ordered by impact' and 'CLI is 3% from July' do not survive a Finance partner asking 'net of charge-offs?'",
+      "where_in_material": "Section 6 ('Charged-off accounts excluded from numerator and denominator in both bases'); Section 3 table (CLI +1 Jul->Nov; rest of book -7; autopay 3.53% Nov); q5_attribution_exclusive_groups.sql lines 22-28 (status='active' only).",
+      "kind": "demonstrated_flaw",
+      "damage_if_raised_live": "high",
+      "what_would_close_it": "Add an ever-30+-or-charged-off column per group to q5 (or count charge-offs as 30+ in the month they occur) and show the attribution both ways. If the CLI share rises materially, say so. If rest-of-book still improves after counting its charge-offs against a pre-2026 run rate, the 'not book-wide' claim gets stronger, not weaker."
+    },
+    {
+      "challenge": "The campaign cohort's MOB 7-8 excess is also a calendar and sub-vintage effect, not cleanly a score-floor effect. MOB 7-8 for March-May 2026 openers falls in October-December 2026, right after the autopay disruption and into holiday spend. MOB 8 at this point is almost entirely the March opening month (145 actives). The Jun-Oct 2025 benchmark reached MOB 7-8 in January-June 2026. Attributing 5.41/6.21 vs 4.51/4.67 to 'the 20-point score-floor reduction' compares different calendar months and one opening month against a five-month vintage. The q2 curves remove autopay-failed accounts but not accounts that are 30+ for other calendar-specific reasons. Section 3 makes this the largest single row (+20 of +63; 47% from July), so the inference matters more than its 'modest' label suggests.",
+      "where_in_material": "Section 2a table and the sentence 'consistent with the 20-point score-floor reduction'; Section 5 action 3; q2_vintage_months_on_book.sql lines 20-35 (MOB pooled across open months, no calendar control).",
+      "kind": "suspicion",
+      "damage_if_raised_live": "medium",
+      "what_would_close_it": "Split the campaign cohort by applicants below vs above the standard floor (FICO at origination against the pre-pilot cut-off). If the excess sits in the below-floor slice, the floor claim holds. Also compare against spring organic at the same calendar month, not only the 2025 benchmark at the same MOB, and state the expected-vs-actual count for the +20."
+    },
+    {
+      "challenge": "The 'consistent v2' restatement to the partner lowers the headline by dropping 16 accounts at 60/90 DPD, and those accounts are disproportionately in the cohorts being blamed: 5 are April-CLI treated (4 at 90 DPD) and 2 are autopay-failed. The analyst flags this as unresolved (open question 1) yet commits in action 4 to telling the partner the number is 0.29 pp lower. A restatement that moves the bank's number down by removing seriously delinquent accounts the bank's own actions put there will look self-serving if the partner's analysts reconcile it.",
+      "where_in_material": "Section 1 bullet 2 (2.95% not 3.24%); Section 5 action 4 (0.29 pp); Section 7 open question 1.",
+      "kind": "demonstrated_flaw",
+      "damage_if_raised_live": "medium",
+      "what_would_close_it": "Resolve the status rule for zero-balance 60/90 accounts before anything goes to the partner. Until then show November as 2.95%-3.24% with the reason, and note that the excluded accounts belong to the CLI and autopay cohorts, so the cohort attributions are, if anything, understated."
+    }
+  ]
+}

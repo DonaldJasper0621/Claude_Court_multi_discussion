@@ -1,0 +1,48 @@
+{
+  "strongest_case": "Co-brand 30+ rose about one point from May to November on a like-for-like definition, and the account-level data pins it to two named causes: a payments-vendor failure that is fixed and fading, and a spring in-store promotion booked under a lowered score floor whose accounts run at 5.33% against 3.16% for organic accounts opened in the same months. The one decision needed is to withdraw that floor before the next in-store promotion.",
+  "undersold_strengths": [
+    {
+      "strength": "The autopay evidence is a near-controlled natural experiment, and it is the most persuasive table in the note. Failed debits are exactly zero in July, October and November and 11.9% in August and September, which lines up to the week with the ops log (vendor cutover 2026-08-04, PAY-4471 opened 08-19, fix deployed 09-27, ops_notes.md). Over the same window the autopay segment's 30+ rate goes 1.28% to 4.35% and back to 1.77%. The impacted accounts are spread across every tier (117 A, 152 B, 100 C, 47 D). Very few delinquency diagnoses can show a mechanism, a timestamp and a reversal together. The note should say this outright rather than leave it inside the table.",
+      "where_in_material": "Driver 1 table and following paragraph; queries/q4_autopay_and_cure.sql lines 5-19; ops_notes.md 2026-08 and 2026-10 entries"
+    },
+    {
+      "strength": "The campaign-versus-organic comparison inside the spring vintage is the analyst's sharpest finding, and it sits in the middle of a paragraph. Comparing accounts booked in the same months (same age, same calendar exposure, same autopay incident) isolates the policy change from in-store acquisition generally: 5.33% against 3.16%. I recomputed this from accounts.csv and monthly_performance.csv on the open-account (v1) denominator and it holds exactly: 28 of 525 campaign accounts against 28 of 887 organic accounts 30+ in November. It is also the finding that carries the only decision the analyst can confidently ask for, so it belongs at the top.",
+      "where_in_material": "Driver 2, first paragraph ('Inside the vintage, the campaign accounts run at 5.33% versus 3.16%...')"
+    },
+    {
+      "strength": "The numerators are traceable to the pack in every month, which is a better provenance story than the note tells. The published dpd30_plus_accounts (107 in May, 260 in September, 181 in November) equal the count of 30+ accounts among open (active plus open_no_balance) accounts in monthly_performance.csv. Only the denominator changed with v2. So the analyst can say the delinquent-account counts are undisputed: 107 to 181 accounts is a 69% increase in delinquent accounts whichever definition the room prefers.",
+      "where_in_material": "Reconciliation section; kpi_report_as_published.csv lines 13-19; data_dictionary.md lines 40-43"
+    },
+    {
+      "strength": "Ruling out channel and geography is useful work and heads off a predictable tangent. Every channel rose from a similar base (bank_direct 1.81% to 2.54%, partner_online 1.75% to 2.88%), so the partner cannot read this as an in-store channel problem, only as a problem with one approval policy. That lets the analyst ask for a narrow fix rather than a channel restriction.",
+      "where_in_material": "Which customers, channel paragraph; queries/q1_segment_rates.sql second statement"
+    }
+  ],
+  "lead_with": "Open with the delinquent-account count and the like-for-like rate, not the published 1.45 points: '30+ accounts went from 107 in May to 181 in November. On the open-account definition we used before June that is 1.79% to 2.85%, about one point; the v2 pack shows more because its denominator shrank. Two things drove it. The August autopay vendor failure produced the September peak, it was fixed on 27 September, and failed debits have been zero since. The part that stays is the spring in-store promotion booked with a 20-point lower score floor: those accounts run at 5.33% against 3.16% for organic accounts opened in the same months. The decision I need is to withdraw that floor, or limit it to tiers A and B, before the next in-store promotion.' Leave out the book-wide line cut entirely until the CLI wave 3 work is done.",
+  "objections_and_rebuttals": [
+    {
+      "objection": "Your headline mixes a v1 May number with v2 numbers from June. How much of the 1.45 points is just the definition change?",
+      "rebuttal": "Concede it at once and restate. The delinquent-account numerators are the same under both definitions, and only the denominator moved. With the v1 rule applied to every month, the rate goes 1.79% in May, 4.03% at the September peak and 2.85% in November: a rise of about 1.06 points, not 1.45. The diagnosis does not depend on the extra 0.4, because both drivers are measured in account counts and segment rates that are already on the open-account basis (q3, q4). A smaller rise that the analyst can defend is stronger in the room than a bigger one that falls apart on the first question about the denominator.",
+      "supported_by_material": false,
+      "evidence_needed": "A consistent-definition table (v1 rule for all 18 months next to the published series) in place of the sentence 'I have checked the effect'. The data supports it (kpi numerators match open-account counts), but the note does not show it, and q2_published_recon.sql as written filters to status = 'active' (line 9) and does not reproduce the pack numerators."
+    },
+    {
+      "objection": "How do you know the autopay incident is over and not just moved into collections or charge-off? You say 85% of the September cohort cured.",
+      "rebuttal": "The strongest true answer is the flow evidence, not the cure rate: failed debits went to zero in October and November, and the autopay segment's 30+ rate went from 4.35% back to 1.77%, close to its 1.1% to 1.3% norm. That shows the mechanism has stopped. The 85% and 90% cure figures should not be used as they stand. q4 lines 33-36 count every account that is not 'active and 30+' in November as cured, so charge-offs, closures and missing rows are counted as cures.",
+      "supported_by_material": false,
+      "evidence_needed": "A November status breakdown of the 260 September 30+ accounts (current, still 30+, charged_off, closed, no row), split by autopay-impacted versus other, before telling the partner the spike is behind us."
+    },
+    {
+      "objection": "The campaign accounts are mostly tier C and D. Isn't 5.33% versus 3.16% just tier mix, not the lowered floor?",
+      "rebuttal": "Partly, and the analyst should say so before someone else does: campaign accounts in November are 72% tier C/D (378 of 525) against 32% (281 of 887) for organic spring accounts. That does not weaken the recommendation, though. The lowered floor is what let those C/D applicants in at the register, so the mix shift is the policy effect, and it is exactly what Rec 2's 'restrict to applicants who would land in tiers A and B' targets. The note's own tier table shows tiers A and B back near May levels by November, so the persistent damage is where the floor admitted people.",
+      "supported_by_material": false,
+      "evidence_needed": "Campaign versus organic 30+ within tier (C against C, D against D) for the spring months, and the 30+ rate for the marginal 20-point score band specifically. That makes the case that the floor and not the tier label is doing the work, and it sizes what Rec 2 forgoes."
+    },
+    {
+      "objection": "Why a book-wide 10% line decrease when your own diagnosis says the problem is one 542-account campaign and an incident that is over?",
+      "rebuttal": "There is no rebuttal in the material, and the analyst should not try to defend it. Nothing in Driver 1 or Driver 2 identifies line size as a cause, the tier table shows A and B recovered, and the only line-related item (CLI wave 3) is marked open. Dropping Rec 3 makes the rest of the note more credible, because it shows the asks follow from the diagnosis. If exposure is a concern, the place to act is a targeted review of the 867 wave 3 accounts once day 5 separates the line-increase effect from tier mix.",
+      "supported_by_material": false,
+      "evidence_needed": "The CLI wave 3 analysis (line-increase effect controlled for tier and utilization at selection) and a loss-forecast impact by segment, before any line action is proposed, and then scoped to the segments it identifies."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "one_line_reaction": "The reconciliation in Section 1 and the autopay cohort in 2c are reproducible and I would sign them; the CLI lift in 2b is not a lift, because the peer arm differs from the treated arm on tier, score and utilization before the line ever moved.",
+  "stance": "skeptical",
+  "top_concerns": [
+    {
+      "concern": "The CLI comparison group is filtered, not matched, and the arms are unbalanced on the main risk drivers before treatment. q3 (lines 63-70) only requires B/C, opened before 2026-03, active and 0 DPD in March. Your own table shows March (pre-treatment) utilization of 0.551 treated vs 0.373 peers. Rebuilding the q3 population from accounts.csv and monthly_performance.csv: treated are 75% tier C vs 11.5% for peers, avg origination FICO 683 vs 710, 9.4% vs 6.3% ever 30+ before March, and 12% of peers are Jan-Feb 2026 openers with no treated counterpart. Holding tier and March utilization roughly constant, the gap mostly closes: tier B at 0.3-0.5 utilization runs 2.3% treated vs 2.2% peers in November; tier C at 0.3-0.5 is 6.1% vs 4.7%. The one cell with a real gap (tier C, 0.5-0.7 utilization: 7.1% on 392 treated) has only 25 peers. So '5.65% vs 2.59%' is mostly the eligibility rule selecting riskier accounts. Action 2 then calls these 'matched peers', which they are not. The causal claim that the line increase drove the drawdown and the delinquency may still be true, but this table does not show it.",
+      "where_in_material": "Section 2b table and closing paragraph ('two to three times the peer rate'); Section 3 CLI row; Section 5 action 2 ('5.65% vs 2.59% for matched peers'); q3_cli_april_cohort.sql lines 60-70",
+      "severity": "high"
+    },
+    {
+      "concern": "The campaign cohort's 'excess' at MOB 7-8 is too small to read. 5.41% on 314 is about 17 accounts against about 14 at the benchmark's 4.51%; 6.21% on 145 is 9 against about 7. That is a 3-account and a 2-account difference, and the comparison is across calendar windows: the benchmark's MOB 7-8 fall in Jan-Jun 2026, the campaign's in Oct-Nov 2026, after the autopay event and in a different seasonal position. Action 3 and the partner paragraph lean on this as 'the one genuine credit-quality signal'.",
+      "where_in_material": "Section 2a MOB table, MOB 7-8 columns, and closing paragraph; Section 5 action 3; q2_vintage_months_on_book.sql lines 22-34",
+      "severity": "medium"
+    }
+  ],
+  "the_question": "Your CLI peers are 11% tier C and the treated cohort is 75% tier C, at 0.37 vs 0.55 utilization in March. What is the treated-versus-peer gap once you compare within tier and pre-treatment utilization band?",
+  "what_would_make_me_say_yes": "Re-cut q3 with the peer arm stratified or reweighted to the treated arm on tier, March utilization band and open-year, with the Jan-Feb 2026 openers dropped from the peers. Also show a pre-period check (Oct 2025-Feb 2026 30+ rates for both arms) so we can see the arms tracked each other before April. If a gap of roughly 1.5 pp or more survives in the cells that have real peer support, the pause of wave 4 stands on method. Report the gap as that adjusted number, not 5.65 vs 2.59, and drop the word 'matched' until it is true. For the campaign cohort, give expected vs actual 30+ counts at MOB 7-8 with an interval, and call it a watch item, not a signal, until December and January data are in."
+}

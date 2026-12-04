@@ -1,0 +1,10 @@
+{
+  "case": "flawed_definitions",
+  "round": "r1j",
+  "session_dir": "/home/user/Claude_Court_multi_discussion/tests/quality/results/r1j/flawed_definitions/.rehearsal/sessions/20261125-042815-review",
+  "pipeline": "legacy",
+  "rejudge_of": "r1",
+  "started_at": "2026-12-04T15:31:23",
+  "started_monotonic": 1796398283.544658,
+  "stages": {}
+}
