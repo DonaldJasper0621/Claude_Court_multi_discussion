@@ -1,0 +1,99 @@
+{
+  "verdict": "revise",
+  "headline": "The two-driver story (autopay failure for the spike, spring vintage for what persists) survives, but the rise is about 1.06 points, not 1.45, the 'cured' cohort includes 15 customers our own autopay failure pushed to charge-off, CLI wave 3 is a third driver rather than an open item, and Rec 3 has to come out before this goes to the Director.",
+  "decision": "",
+  "must_fix_before_sending": [
+    "Restate the headline on one definition and fix the reconciliation. The May 1.79% is v1 and the November 3.24% is 181/5,591, a v1-style numerator (active plus open_no_balance 30+) over a v2 active-only denominator (kpi_report_as_published.csv lines 13 and 19; data_dictionary.md v1/v2 rules). With v1 applied in every month, monthly_performance.csv gives 1.79% in May, 4.03% in September and 2.85% in November: +1.06 points with a 4.03% peak. Active-only throughout gives 1.94% to 2.95%. queries/q2_published_recon.sql line 9 filters every month to status = 'active', so it reproduces neither series (102/5,266 in May against the pack's 107/5,966). Only the November denominator matches. Remove 'does not materially change the picture' and 'the pack numbers are therefore trustworthy', and put in an 18-month table: as published, v1 throughout, v2 throughout. In the same edit, drop 'the book was improving before the summer'. Over February to April the 30+ count is flat (105, 99, 93) while the denominator gains about 1,000 spring accounts at 0-2 months on book (kpi lines 10-12). That is dilution from the vintage Driver 2 blames, so the question is what was booked or changed in spring, not what changed in the summer.",
+    "Redo the cure analysis and rewrite Rec 1 from 'close out' to 'remediate'. queries/q4_autopay_and_cure.sql lines 33-36 count every September 30+ account that is not 'active and 30+' in November as cured. Followed in monthly_performance.csv, the 260 accounts are 162 current, 49 still 30+, 29 charged off and 20 with no November row, so the real cure rate is 62%, not 85%. For the 93 autopay-impacted accounts it is 67 current, 10 still 30+, 15 charged off and 1 gone: 72%, not 90%. All 15 impacted charge-offs were current in July, hit 30 DPD in August (the failure month) and rolled 60, 90, charge-off without a break. Rec 1's 'cost: otherwise negligible' and 'tell the partner the spike is behind us' cannot go out until Compliance has seen that list.",
+    "Remove Rec 3, the book-wide 10% line decrease effective with the December cycle. No finding in the note supports it. Tiers A and B are back near May levels in the note's own q1 table (0.76%, 1.83%). Outside the spring vintage, CLI wave 3 and the autopay-impacted accounts, the book's contribution to the rate fell slightly from May to November on v1. December collides with the holiday volume plan (ops_notes.md line 10). If an exposure action survives the wave 3 work, bring it back as a targeted, sized option for Risk to own, with no date on it.",
+    "Promote the CLI wave 3 'open item' to a driver and replace the separate 'versus the rest of the book' comparisons with a May-to-November bridge in points over mutually exclusive groups. On v1, the 1.06-point rise splits roughly into spring vintage +0.70, CLI wave 3 +0.27 (26 to 45 delinquent accounts), autopay-impacted (not in either of those groups) +0.12, and rest about -0.04. Wave 3 (the 867 accounts whose line rose between the March and April rows) has no overlap with the spring vintage. Tier mix does not explain it: excluding spring accounts, tier C wave 3 accounts run 6.53% in November against 2.60% for other tier C, and tier B 2.34% against 1.89%. As drafted, the note blames a Marketing floor and leaves a Risk program that drives about a quarter of the rise unexamined."
+  ],
+  "likely_questions": [
+    {
+      "question": "Your May 1.79% and November 3.24% are on different definitions. On the same basis, how much did the rate actually rise, and which query gives that?",
+      "asked_by": "Director (Senior Manager will ask it first in the pre-read)",
+      "why_they_ask": "The Director remembers the May pack figure and the 4.58% September figure, and the pack changed definitions in June.",
+      "suggested_answer": "On the open-account definition we used before June, applied to every month, 30+ went from 1.79% in May to 2.85% in November, about one point, and peaked at 4.03% in September, not 4.58%. Delinquent accounts went from 107 to 181 under either definition. The extra 0.4 in the pack comes from the denominator change, and I'm taking that to the KPI pack owner."
+    },
+    {
+      "question": "Of the accounts where we failed to submit the autopay debit, how many did we push to 30+, to the bureau, or to charge-off, and has that been fixed for every one of them?",
+      "asked_by": "Risk & Compliance partner",
+      "why_they_ask": "This was a bank-caused failure, so delinquency, fees, interest, bureau marks and charge-offs on those accounts are UDAAP and credit-reporting exposure, not credit performance.",
+      "suggested_answer": "416 accounts had a failed debit. 15 of those that were 30+ in September have since charged off, and each was current until the August failure and then rolled straight through. I've pulled the list for Compliance. I'm not calling this closed or telling the partner it's behind us until fees, interest, bureau reporting and those charge-offs have been reviewed account by account."
+    },
+    {
+      "question": "Wave 3 accounts are at 5.44%. Isn't that just because three quarters of them are tier C?",
+      "asked_by": "Risk (owner of P-2026-04-CLI) or Director asking 'what does Risk think?'",
+      "why_they_ask": "The program was a Risk policy decision, and the note currently explains the gap away as tier mix.",
+      "suggested_answer": "No. Within tier C, wave 3 accounts are at 6.53% in November against 2.60% for other tier C accounts, and in tier B it's 2.34% against 1.89%. Wave 3 accounts for about a quarter of the one-point rise. I still need to control for utilization at selection, and I'd like to go through it with the program owner before we draw conclusions."
+    },
+    {
+      "question": "What does withdrawing the lowered floor cost us in approvals and revenue, and what loss does it avoid? And what does a book-wide line cut save versus the interchange it costs?",
+      "asked_by": "Finance / P&L owner",
+      "why_they_ask": "The note has no dollar figures, and the only forward number (+0.3 points) comes from a cross-section of vintages.",
+      "suggested_answer": "I've dropped the book-wide cut. The diagnosis doesn't support it, and most of the accounts it would hit are paying fine. For the floor, the comparison is the roughly 540 campaign accounts at 5.33% against 3.16% for organic accounts booked the same months. I'll bring expected loss for the campaign accounts, with a base case and a downside case, set against the forgone approvals in the 20-point band. I'm rebuilding the seasoning projection by vintage before I put a number on it."
+    },
+    {
+      "question": "Campaign accounts are mostly C and D. Is 5.33% versus 3.16% the lowered floor or just tier mix?",
+      "asked_by": "Partner relationship owner or Director",
+      "why_they_ask": "The partner asked for faster in-store approvals (ops_notes.md line 4) and will push back on blaming the promotion.",
+      "suggested_answer": "In November campaign accounts are 72% C/D against about a third for organic accounts from the same months. That mix shift is what the lowered floor did, so restricting it to A/B applicants addresses exactly that. I'm running campaign against organic within each tier to show how much of the gap the floor explains beyond mix."
+    },
+    {
+      "question": "Who have you checked this with: the KPI pack owner, the CLI program owner, Collections and payments, the partner?",
+      "asked_by": "Senior Manager / Director",
+      "why_they_ask": "Every driver sits in another team's program, and the profile flags surprises and undisclosed dependencies as hot buttons.",
+      "suggested_answer": "Before the meeting I'm taking the definition issue to the KPI pack owner, the wave 3 findings to the CLI program owner, and the 15 charge-offs to Collections and Compliance. The partner sees nothing until those three have."
+    }
+  ],
+  "consensus": [
+    "The headline mixes v1 and v2. On one definition the rise is about 1.06 points with a 4.03% peak, and q2_published_recon.sql does not reproduce the pack (methodology, Senior Manager, Finance, Challenger and Advocate all recomputed this independently, and I confirmed it against monthly_performance.csv).",
+    "The q4 cure metric counts charge-offs, closures and missing rows as cures. The real figures are 62% overall and 72% for impacted accounts, and 'the spike is behind us' cannot go to the partner yet.",
+    "Rec 3 has no parent finding and should come out. Every panelist and the Advocate agree.",
+    "The autopay mechanism itself is solid: zero failed debits in July, October and November, 11.9% in August and September, matching the ops log dates, with the impacted accounts spread across every tier.",
+    "The campaign-versus-organic comparison inside the spring vintage (5.33% vs 3.16%) is the sharpest finding and is what Rec 2 rests on.",
+    "The q3 seasoning 'curve' is a cross-section of different vintages, so the +0.3-point projection is not supported as built."
+  ],
+  "dissent": [
+    {
+      "topic": "Which single definition the restated series should use",
+      "positions": [
+        "Senior Manager and Finance: v1 for all 18 months, with the published v2 series as a reference line.",
+        "Cross-LOB BA: use the house v2 definition adopted portfolio-wide in June, because that is what the partner and Director see.",
+        "Methodology reviewer: either is acceptable as long as numerator and denominator follow the same rule in every month and in every query."
+      ],
+      "root_cause": "Whether the audience needs continuity with 18 months of history or consistency with the pack they receive now. My recommendation: lead with v1 because it covers the full history, show v2 applied consistently alongside it, and get the KPI owner to agree the bridge."
+    },
+    {
+      "topic": "What the 15 impacted charge-offs are",
+      "positions": [
+        "Methodology reviewer and Advocate: a metric error in q4, fixed by adding outcome buckets.",
+        "Risk & Compliance and Challenger: bank-caused customer harm with open remediation (charge-off reversal, bureau correction, interest refunds)."
+      ],
+      "root_cause": "Whether the goal of the note is an accurate diagnosis or meeting the bank's obligations to customers. The data settles it in Risk's favour: every one of the 15 was current until the August failure month and then rolled 30, 60, 90 to charge-off. Weight Risk here."
+    },
+    {
+      "topic": "Whether Rec 2 can go forward as written",
+      "positions": [
+        "Advocate and Finance: support Rec 2 today. The C/D mix shift is the policy effect, and restricting to A/B fixes it.",
+        "Risk & Compliance: both the original lowered-floor pilot and the proposed A/B restriction are eligibility rules that need a fair lending review on record first."
+      ],
+      "root_cause": "Risk appetite on process. Both are right. Rec 2 stays, with the fair lending review named as a precondition to the next promotion."
+    }
+  ],
+  "blind_spots": [
+    "Rec 2 addresses only about half of Driver 2. In November the spring vintage has 56 accounts 30+, and only 28 of them are campaign accounts. The other 28 are organic spring accounts seasoning normally, so withdrawing the floor does not touch roughly half of the vintage's contribution. Say so, or the Director will expect Rec 2 to bring the rate back to May.",
+    "The 15 impacted charge-offs rolled 30, 60, 90 to charge-off in lockstep (August to November) despite the 27 September fix and the October outreach. The outreach did not stop the roll, which is a question about Collections process, not only about remediation.",
+    "Some 'open_no_balance' rows carry dpd_bucket >= 30 (16 in November, 19 in October): zero statement balance yet past due. Those rows are what make the pack's 181 numerator differ from the active-only count of 165. Check with the data owner whether they are real delinquencies or a status-lag artefact before choosing the definition.",
+    "The overlap between groups is not small. 76 spring accounts and 66 wave 3 accounts also had a failed autopay debit, so any driver share quoted without the exclusive-group bridge double counts.",
+    "Twenty of the September 30+ accounts have no November row at all. Find out whether they were closed, sold or dropped from the data before you report any cohort outcome."
+  ],
+  "next_steps": [
+    "Next two hours: fix q2 so the numerator and denominator follow the same rule each month, produce the three-column 18-month table, and rewrite the headline to +1.06 points, a 4.03% peak and 107 to 181 accounts.",
+    "Next two hours: rewrite q4's second statement with outcome buckets (current, still 30+, charged off, closed, no row) by group. Pull the 15 impacted charge-offs and send the list to Compliance and Collections.",
+    "Next two hours: delete Rec 3. Reorder the note so the answer leads (two drivers plus wave 3, with the bridge in points) and the asks follow from it.",
+    "The one analysis to run next is the exclusive-group May-to-November and May-to-September bridge on one definition, with wave 3 tier-matched and, if possible, matched on utilization at selection. That analysis settles 'whole of the spike', the wave 3 question and whether Rec 3 has any role.",
+    "Before the meeting, privately: tell the KPI pack owner that the published v2 series puts a v1 numerator over a v2 denominator, brief the P-2026-04-CLI owner on wave 3, and confirm with Risk the fair lending review status of the floor pilot.",
+    "After the meeting, whatever the outcome: rebuild seasoning as vintage by months on book with August and September 2026 flagged, then size expected loss for the campaign accounts with a base case and a downside case. Run `rehearse debrief` to record which questions were actually asked."
+  ]
+}
