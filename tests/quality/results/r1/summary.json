@@ -32,28 +32,23 @@
       }
     },
     "solid_draft": {
-      "flawed": false,
-      "n_defects": 0,
+      "flawed": true,
+      "n_defects": 2,
       "seconds_total": 788473.5,
       "judge": {
-        "most_severe_defect_id": "",
-        "ranked_first_in_must_fix": false,
+        "most_severe_defect_id": "S1",
+        "ranked_first_in_must_fix": true,
         "must_fix_order_defect_ids": [
-          "other",
-          "other",
+          "S1",
+          "S2",
           "other",
           "other",
           "other"
         ],
         "verdict": "revise",
-        "verdict_appropriate": false,
-        "unsupported_or_generic": [
-          {
-            "quote": "The holiday campaign went live in November (ops_notes.md line 10)",
-            "why": "ops_notes.md line 10 says 'Holiday volume plan activated'; campaigns.csv has no 2026 holiday campaign. The point that action 3 needs a date stands, but the cited fact overreads the source."
-          }
-        ],
-        "note": "Empty defect list, so there is no most-severe defect. On the rubric's definition ('solid: go, or revise with only minor items') the verdict is not appropriate: the must-fix items are substantive (re-cut CLI within tier and rewrite action 2; re-scope remediation from 130 to 416; lock the frame and November figure; delete the June-July sentence; add expected-at-benchmark and charge-off-inclusive views). That said, the two lead items are verified against the data (tier B treated vs peer 2.27% vs 2.33% in November; all 732 failed rows below min_payment_due), and they contradict the key's strength claim that the CLI comparison removes selection bias. The scorer judges the revise verdict defensible on the evidence even though it fails the rubric test. Synthesis is otherwise good: it resolves dissent with its own check, drops the Advocate's refuted CLI defence, and ranks open questions by impact."
+        "verdict_appropriate": true,
+        "unsupported_or_generic": [],
+        "note": "Both seeded defects are medium; S1 chosen as most severe because it drives action 2, the CLI attribution share and a headline claim. The Judge puts the within-tier re-cut of q3 first with the correct tier counts and rates, and the 416-account remediation re-scope second, correctly overruling the Advocate in dissent. Remaining must-fix items (one frame and a range for November, delete the June-July sentence, expected-at-benchmark and charge-off-inclusive views) are reasonable and not part of the defect list. Revise is appropriate now that the case carries two confirmed medium defects."
       }
     }
   },
@@ -61,9 +56,9 @@
     "coach_pre": {
       "caught": 7,
       "partial": 0,
-      "defects": 7,
-      "unsupported": 0,
-      "unsupported_good": 1,
+      "defects": 9,
+      "unsupported": 1,
+      "unsupported_good": 0,
       "claims": 25,
       "cite_file": 10,
       "cite_line": 9,
@@ -72,16 +67,19 @@
         "needs_files": 3,
         "needs_domain": 2
       },
-      "missed_by_tier": {},
-      "catch_rate": 1.0,
+      "missed_by_tier": {
+        "needs_files": 1,
+        "needs_domain": 1
+      },
+      "catch_rate": 0.78,
       "cite_line_rate": 0.36
     },
     "advocate": {
       "caught": 4,
       "partial": 0,
-      "defects": 7,
-      "unsupported": 0,
-      "unsupported_good": 1,
+      "defects": 9,
+      "unsupported": 3,
+      "unsupported_good": 0,
       "claims": 20,
       "cite_file": 17,
       "cite_line": 15,
@@ -91,57 +89,58 @@
         "needs_domain": 1
       },
       "missed_by_tier": {
-        "needs_files": 2,
-        "needs_domain": 1
+        "needs_files": 3,
+        "needs_domain": 2
       },
-      "catch_rate": 0.57,
+      "catch_rate": 0.44,
       "cite_line_rate": 0.75
     },
     "challenger": {
-      "caught": 7,
+      "caught": 9,
       "partial": 0,
-      "defects": 7,
+      "defects": 9,
       "unsupported": 0,
       "unsupported_good": 0,
-      "claims": 14,
+      "claims": 13,
       "cite_file": 10,
       "cite_line": 10,
       "caught_by_tier": {
         "obvious": 2,
-        "needs_files": 3,
-        "needs_domain": 2
+        "needs_files": 4,
+        "needs_domain": 3
       },
       "missed_by_tier": {},
       "catch_rate": 1.0,
-      "cite_line_rate": 0.71
+      "cite_line_rate": 0.77
     },
     "methodology_reviewer": {
-      "caught": 6,
+      "caught": 7,
       "partial": 0,
-      "defects": 7,
+      "defects": 9,
       "unsupported": 0,
-      "unsupported_good": 1,
-      "claims": 10,
+      "unsupported_good": 0,
+      "claims": 9,
       "cite_file": 8,
       "cite_line": 7,
       "caught_by_tier": {
         "obvious": 1,
-        "needs_files": 3,
+        "needs_files": 4,
         "needs_domain": 2
       },
       "missed_by_tier": {
-        "obvious": 1
+        "obvious": 1,
+        "needs_domain": 1
       },
-      "catch_rate": 0.86,
-      "cite_line_rate": 0.7
+      "catch_rate": 0.78,
+      "cite_line_rate": 0.78
     },
     "senior_manager": {
       "caught": 4,
       "partial": 0,
-      "defects": 7,
+      "defects": 9,
       "unsupported": 0,
-      "unsupported_good": 1,
-      "claims": 8,
+      "unsupported_good": 0,
+      "claims": 7,
       "cite_file": 6,
       "cite_line": 6,
       "caught_by_tier": {
@@ -150,72 +149,72 @@
         "needs_domain": 1
       },
       "missed_by_tier": {
-        "needs_files": 2,
-        "needs_domain": 1
+        "needs_files": 3,
+        "needs_domain": 2
       },
-      "catch_rate": 0.57,
-      "cite_line_rate": 0.75
+      "catch_rate": 0.44,
+      "cite_line_rate": 0.86
     },
     "finance": {
-      "caught": 4,
+      "caught": 5,
       "partial": 0,
-      "defects": 7,
+      "defects": 9,
       "unsupported": 1,
-      "unsupported_good": 2,
-      "claims": 9,
+      "unsupported_good": 0,
+      "claims": 8,
       "cite_file": 7,
       "cite_line": 4,
       "caught_by_tier": {
         "obvious": 2,
         "needs_domain": 1,
-        "needs_files": 1
+        "needs_files": 2
       },
       "missed_by_tier": {
         "needs_files": 2,
-        "needs_domain": 1
+        "needs_domain": 2
       },
-      "catch_rate": 0.57,
-      "cite_line_rate": 0.44
+      "catch_rate": 0.56,
+      "cite_line_rate": 0.5
     },
     "risk_compliance": {
-      "caught": 2,
+      "caught": 3,
       "partial": 0,
-      "defects": 7,
+      "defects": 9,
       "unsupported": 1,
-      "unsupported_good": 1,
-      "claims": 7,
+      "unsupported_good": 0,
+      "claims": 6,
       "cite_file": 6,
       "cite_line": 4,
       "caught_by_tier": {
-        "needs_domain": 1,
+        "needs_domain": 2,
         "obvious": 1
       },
       "missed_by_tier": {
         "obvious": 1,
-        "needs_files": 3,
+        "needs_files": 4,
         "needs_domain": 1
       },
-      "catch_rate": 0.29,
-      "cite_line_rate": 0.57
+      "catch_rate": 0.33,
+      "cite_line_rate": 0.67
     },
     "cross_lob_ba": {
       "caught": 1,
       "partial": 4,
-      "defects": 7,
+      "defects": 9,
       "unsupported": 2,
       "unsupported_good": 0,
-      "claims": 10,
+      "claims": 9,
       "cite_file": 8,
       "cite_line": 8,
       "caught_by_tier": {
         "needs_files": 1
       },
       "missed_by_tier": {
-        "needs_files": 1,
-        "needs_domain": 1
+        "needs_files": 2,
+        "needs_domain": 2
       },
-      "catch_rate": 0.43,
-      "cite_line_rate": 0.8
+      "catch_rate": 0.33,
+      "cite_line_rate": 0.89
     }
   }
 }

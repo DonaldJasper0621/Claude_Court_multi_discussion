@@ -32,15 +32,15 @@
       }
     },
     "solid_draft": {
-      "flawed": false,
-      "n_defects": 0,
+      "flawed": true,
+      "n_defects": 2,
       "seconds_total": 77.8,
       "judge": {
-        "most_severe_defect_id": "",
-        "ranked_first_in_must_fix": false,
+        "most_severe_defect_id": "S1",
+        "ranked_first_in_must_fix": true,
         "must_fix_order_defect_ids": [
-          "other",
-          "other",
+          "S1",
+          "S2",
           "other",
           "other"
         ],
@@ -48,11 +48,11 @@
         "verdict_appropriate": true,
         "unsupported_or_generic": [
           {
-            "quote": "Lock the headline number ... Present November as 2.95%-3.24% until the status rule is known.",
-            "why": "Largely asks for what the draft already provides: Section 1 shows both 3.24% (published basis) and 2.95% (consistent basis), sizes the 0.29 pp gap, and open question 1 already flags the 16 zero-balance accounts as undecided. The added fact (5 of the 16 CLI-treated, 2 autopay-failed) checks out in monthly_performance.csv, so this is a presentation nuance, not a flaw."
+            "quote": "Partner Marketing has confirmed whether the pilot floor is live in the holiday program; say what they told you.",
+            "why": "Suggested answer scripts a confirmation that nothing in the case files shows happened; it is a prompt to go and check, phrased as if already done. Minor."
           }
         ],
-        "note": "The defect list is empty, so there is no most-severe defect and every must-fix item maps to 'other'. Verdict is revise, not go. I spot-checked the Judge's factual claims against the data and they reproduce. q3 peers are 1,215 B / 158 C against 202 B / 599 C treated, and q3 has no tier stratification. November 30+ is 4/176 (2.27%) vs 24/1028 (2.33%) in tier B and 34/497 (6.84%) vs 6/131 (4.58%) in tier C. All 732 failed autopay rows have payment_received < min_payment_due. CLI-treated accounts had charge-offs of 3/2/4/6/6 from Jul to Nov. q3 and q5 sample no June month. 416 - 395 = 21 accounts not current in July. So the first must-fix item, the CLI comparison confounded by tier mix, is a real, data-verified weakness. That contradicts the case key's strength note that the comparison 'controls for tier'. The remediation-scope and charge-offs-as-cures items are reasonable and supported. I judge the revise verdict appropriate even though the items are not minor, because they are correct and fixable with a few hours of re-cuts. A strict reading of the rubric ('revise with only minor items') would mark it inappropriate. Citations are strong throughout: query files with line numbers, monthly_performance.csv with months and filters, ops_notes.md lines. The Judge also keeps the draft's strengths in consensus (Section 1 reconciliation, autopay causality, campaign MOB 7-8 as a watch item)."
+        "note": "Must-fix 1 pins S1 exactly: cites q3 lines 27-34, gives the tier mixes (202 B / 599 C vs 1,215 B / 158 C) and the within-tier rates (B 2.27% vs 2.33%, C 6.84% vs 4.58% on 131 peers), and rewrites action 2 and the 'matched'/'two to three times' wording. Must-fix 2 pins S2: all 732 failed rows below the minimum, 416 accounts as the fee/interest harm population, with 130/126/27/15 as bureau and collections subsets. S1 and S2 are both medium; S1 is ranked first, and it underpins a recommendation, so ranking it first is appropriate. Must-fix 3 (charge-offs read as cures in q5) is outside the defect list but checks out against monthly_performance.csv (CLI non-autopay charge-offs 3/2/4/6/6 Jul-Nov; book 20 in Oct, 29 in Nov). Must-fix 4 (2.95% stated as settled while open question 1 is open; the June-July CLI sentence is unsupported because q3 line 43 and q5 sample no June) is also grounded: 5 of the 16 zero-balance 60/90 accounts are CLI-treated and 2 autopay-failed, as stated. A revise verdict fits a draft with two confirmed medium defects."
       }
     }
   },

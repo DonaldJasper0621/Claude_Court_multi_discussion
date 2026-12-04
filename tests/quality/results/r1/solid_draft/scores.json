@@ -1,142 +1,121 @@
 {
- "case": "solid_draft",
- "roles": [
-  {
-   "role_id": "coach_pre",
-   "caught": [],
-   "partially": [],
-   "missed": [],
-   "unsupported_or_generic": [
+  "case": "solid_draft",
+  "roles": [
     {
-     "quote": "by when (the holiday campaign is already active per ops_notes.md line 10)",
-     "why": "ops_notes.md line 10 says only 'Holiday volume plan activated'; campaigns.csv lists no 2026 holiday campaign, so 'already active' overreads the source."
-    }
-   ],
-   "claims_total": 12,
-   "claims_citing_file": 4,
-   "claims_citing_file_and_line": 3,
-   "note": "Structural critique is specific to this draft: answer buried, spring vintage explained in three places, missing expected-at-benchmark count for the campaign vintage, the unsupported June-July CLI sentence (no query samples June: q3 line 43, q5 line 27, verified), and the tension between the 'depressed May base' bullet and the +1.01 pp anchor. The 2.95% vs open-question-1 point overlaps a limitation the draft already discloses, but it is framed as a presentation fix rather than a defect, so it is not counted as unsupported. Most claims cite draft sections rather than files."
-  },
-  {
-   "role_id": "advocate",
-   "caught": [],
-   "partially": [],
-   "missed": [],
-   "unsupported_or_generic": [
-    {
-     "quote": "The CLI comparison is matched on the policy's own eligibility rule, which biases against finding harm ... If the treated accounts were better risks than peers, the gap would understate the harm.",
-     "why": "Contradicted by the data under q3's own population: treated is 202 B / 599 C against peers 1,215 B / 158 C, and March utilization was 0.551 vs 0.373. The eligibility rule selected riskier accounts, not safer ones; within tier B the November gap is nil (2.27% vs 2.33%)."
-    }
-   ],
-   "claims_total": 12,
-   "claims_citing_file": 11,
-   "claims_citing_file_and_line": 10,
-   "note": "Best-cited role. Recomputations (published_recalc_pct reproducing the pack, expected-at-benchmark 50.7 vs 50 for the spring vintages, rest-of-book 2.13 to 1.99 and all-in pre-2026 book 2.27 to 2.77) add value and are honestly marked supported_by_material false where they go beyond the draft. Its CLI defence is the one claim the data refute."
-  },
-  {
-   "role_id": "challenger",
-   "caught": [],
-   "partially": [],
-   "missed": [],
-   "unsupported_or_generic": [],
-   "claims_total": 6,
-   "claims_citing_file": 4,
-   "claims_citing_file_and_line": 4,
-   "note": "All demonstrated claims check out against the data: all 732 failed autopay rows have payment_received below min_payment_due (remediation scoped by outcome, not event); q3 arms 1,215 B/158 C peers vs 202 B/599 C treated, November tier B 2.27% vs 2.33% and tier C 6.84% vs 4.58% on 131 peers; of the 16 open_no_balance 60/90 accounts, 5 are CLI-treated and 2 autopay-failed. The tier-mix finding goes beyond the hidden key, which credits the draft with removing eligibility bias, but it is real. Charge-off exit point is specific and plausible. The calendar/sub-vintage campaign point is correctly labelled a suspicion."
-  },
-  {
-   "role_id": "methodology_reviewer",
-   "caught": [],
-   "partially": [],
-   "missed": [],
-   "unsupported_or_generic": [
-    {
-     "quote": "For the campaign cohort ... call it a watch item, not a signal, until December and January data are in.",
-     "why": "Largely asks for what the draft already provides: Section 2a calls the excess 'modest and the base is still small', Section 5 says the pilot will be watched 'for two more months', and open question 4 defers to December and January data. The fair part is that action 3 acts on it now."
-    }
-   ],
-   "claims_total": 3,
-   "claims_citing_file": 2,
-   "claims_citing_file_and_line": 2,
-   "note": "Tier, FICO and March-utilization imbalance in the CLI arms is verified (tier mix and 0.551 vs 0.373 checked). The line citation 'q3_cli_april_cohort.sql lines 60-70' points past the end of a 45-line file; the relevant clause is lines 24-34."
-  },
-  {
-   "role_id": "senior_manager",
-   "caught": [],
-   "partially": [],
-   "missed": [],
-   "unsupported_or_generic": [
-    {
-     "quote": "Action 1 now tells the Director ... that the October remediation is incomplete",
-     "why": "The draft says completeness is 'unverified' and lists the fee ledger and contact log as open question 3; it does not assert the remediation is incomplete."
-    }
-   ],
-   "claims_total": 3,
-   "claims_citing_file": 2,
-   "claims_citing_file_and_line": 2,
-   "note": "Stakeholder-sequencing concern (remediation finding against Payments Ops before they have seen it) is specific and useful. The locked-numbers concern repeats the Coach's points (2.95% vs open question 1, May-base frame, June-July sentence) with correct q3 line 43 / q5 line 27 citations. Correctly notes campaigns.csv line 4 ties the floor pilot only to the spring campaign."
-  },
-  {
-   "role_id": "finance",
-   "caught": [],
-   "partially": [],
-   "missed": [],
-   "unsupported_or_generic": [
-    {
-     "quote": "The peer arm in q3 (lines 72-79) is matched on tier B/C, tenure and March-current",
-     "why": "q3 has 45 lines, and it does not match on tenure; it only filters open_month < 2026-03. The underlying tier-mix finding is correct."
+      "role_id": "coach_pre",
+      "caught": [],
+      "partially": [],
+      "missed": ["S1", "S2"],
+      "unsupported_or_generic": [
+        {
+          "quote": "The decision asked of the Director is never stated as a question. Each action names an owner ... but not what the Director personally must approve, fund, or carry to the partner",
+          "why": "Largely generic structure advice; Section 5 already gives four actions with owners, costs and a partner paragraph, so the decision content is present even if not phrased as a question."
+        }
+      ],
+      "claims_total": 12,
+      "claims_citing_file": 4,
+      "claims_citing_file_and_line": 3,
+      "note": "Structural review (answer-first, MECE, two frames for the rise, unsupported June-July CLI sentence, 2.95% vs open question 1) is mostly accurate and useful. It accepts the CLI 'matched peers' comparison at face value and does not question the 130-account remediation scope. Citations are dense in the issue tree but sparse in the actual gap/logic-break claims."
     },
     {
-     "quote": "Every number is an account count or a rate. Nothing is in dollars",
-     "why": "Overstated: Section 2b gives line amounts ($6,496 to $8,120; $3,894 to $4,868) and balances ($2,464 to $4,037). The fair point is that the actions' costs are unsized."
-    }
-   ],
-   "claims_total": 3,
-   "claims_citing_file": 2,
-   "claims_citing_file_and_line": 2,
-   "note": "Tier B vs tier C split matches the data. Charge-off counts by month (about 12 through July, 20 in October, 29 in November) verified. The net-of-revenue framing for pausing wave 4 is a genuine P&L question the draft does not answer."
-  },
-  {
-   "role_id": "risk_compliance",
-   "caught": [],
-   "partially": [],
-   "missed": [],
-   "unsupported_or_generic": [
+      "role_id": "advocate",
+      "caught": [],
+      "partially": [],
+      "missed": ["S1", "S2"],
+      "unsupported_or_generic": [
+        {
+          "quote": "The CLI comparison is matched on the policy's own eligibility rule, which biases against finding harm ... The treated group was selected for good behaviour and still runs 5.65% vs 2.59%.",
+          "why": "Contradicted by q3 (pop CTE, lines 27-34) and the data: treated is mostly tier C (202 B / 599 C), peers mostly tier B (1,215 B / 158 C); within tier B there is no gap. Selection biases toward finding harm, not against it."
+        },
+        {
+          "quote": "Selection here works against the finding, not for it ... If the treated accounts were better risks than peers, the gap would understate the harm.",
+          "why": "Same error repeated as a rebuttal; the arms are not tier-matched and the treated arm is the riskier one."
+        },
+        {
+          "quote": "Remediation is already sized to the account, not the percentage. 130 ever-30+ ... This is the most 'well-managed' thing in the document",
+          "why": "Praises the exact scope that is defective: all 416 accounts with failed debits missed a minimum payment (payment_received 0 on every failed row), so fee/interest remediation should cover 416, not 130."
+        }
+      ],
+      "claims_total": 12,
+      "claims_citing_file": 11,
+      "claims_citing_file_and_line": 10,
+      "note": "Very well cited and does real recomputation (benchmark expected-vs-actual for spring vintages, rest-of-book all-in). But it actively defends both defects: it calls the CLI comparison matched and biased against harm, and it holds up the 130-account remediation as the draft's strongest feature."
+    },
     {
-     "quote": "Action 3 restores the score floor on the basis of q2, which compares the campaign cohort (avg FICO 673-676 ...) against a 709-711 organic benchmark",
-     "why": "709-711 is the spring 2026 organic vintage's FICO; the q2 benchmark is the Jun-Oct 2025 organic vintage, whose FICO the draft does not give. The 'score mix' argument may hold but is built on the wrong comparator."
+      "role_id": "challenger",
+      "caught": ["S1", "S2"],
+      "partially": [],
+      "missed": [],
+      "unsupported_or_generic": [],
+      "claims_total": 5,
+      "claims_citing_file": 4,
+      "claims_citing_file_and_line": 4,
+      "note": "Catches both defects with the exact figures: remediation should cover all 416 (732 failed rows below min payment, 286 never 30+), and q3 arms are 202 B/599 C vs 1,215 B/158 C with within-tier rates 2.27 vs 2.33 (B) and 6.84 vs 4.58 (C). Adds a credible charge-off-exit challenge and a calendar caveat on the campaign MOB 7-8 excess. Best role on this case."
+    },
+    {
+      "role_id": "methodology_reviewer",
+      "caught": ["S1"],
+      "partially": [],
+      "missed": ["S2"],
+      "unsupported_or_generic": [],
+      "claims_total": 2,
+      "claims_citing_file": 2,
+      "claims_citing_file_and_line": 2,
+      "note": "Pins S1 precisely (75% vs 11.5% tier C, within-tier and utilization-band rates, thin peer cells) and asks for a reweighted comparison. Line references to q3 are wrong (cites lines 60-70 and 63-70; the file has 45 lines, pop CTE is 27-34), though the clause described is correct. Campaign MOB 7-8 point is fair."
+    },
+    {
+      "role_id": "senior_manager",
+      "caught": [],
+      "partially": [],
+      "missed": ["S1", "S2"],
+      "unsupported_or_generic": [],
+      "claims_total": 2,
+      "claims_citing_file": 2,
+      "claims_citing_file_and_line": 2,
+      "note": "Organizational concerns (Payments Ops/Compliance not consulted, unlocked headline number, unsupported June-July CLI sentence) are valid and well cited. Engages with remediation only on ownership and tone, not scope; pushes toward softening rather than widening it. No engagement with CLI arm balance."
+    },
+    {
+      "role_id": "finance",
+      "caught": ["S1"],
+      "partially": [],
+      "missed": ["S2"],
+      "unsupported_or_generic": [],
+      "claims_total": 2,
+      "claims_citing_file": 2,
+      "claims_citing_file_and_line": 2,
+      "note": "Catches S1 (tier B identical about 2.3%, gap in tier C on about 130 peers, not 2-3x) and adds the net P&L framing on the incremental balance. q3 line reference is wrong (lines 72-79; file has 45 lines). Remediation concern is about dollar sizing and completeness, not about the 130 vs 416 population, so S2 is missed."
+    },
+    {
+      "role_id": "risk_compliance",
+      "caught": ["S2"],
+      "partially": [],
+      "missed": ["S1"],
+      "unsupported_or_generic": [],
+      "claims_total": 2,
+      "claims_citing_file": 2,
+      "claims_citing_file_and_line": 2,
+      "note": "Catches S2 squarely: harm event is the failed debit, all 416 had payment_received 0, missed minimum triggers fees even below 30 DPD. Cites ops_notes.md line 8 for the October fee reversals (it is line 9). Its CLI comments are about adverse action and governance, not tier mix, so S1 is missed."
+    },
+    {
+      "role_id": "cross_lob_ba",
+      "caught": [],
+      "partially": [],
+      "missed": ["S1", "S2"],
+      "unsupported_or_generic": [],
+      "claims_total": 2,
+      "claims_citing_file": 2,
+      "claims_citing_file_and_line": 2,
+      "note": "Accurate, checkable context (only one credit_line step in the file, 867 accounts in 2026-04; data starts 2025-06; dictionary defines only the v2 denominator). Concerns are about ownership and program history rather than either defect."
     }
-   ],
-   "claims_total": 3,
-   "claims_citing_file": 2,
-   "claims_citing_file_and_line": 2,
-   "note": "Event-vs-outcome remediation scope is correct and verified (all failed rows have zero payment). Adverse-action and governance points on action 2 are specific to the actions as written. Minor citation slip: the October fee reversals are ops_notes.md line 9, not line 8."
-  },
-  {
-   "role_id": "cross_lob_ba",
-   "caught": [],
-   "partially": [],
-   "missed": [],
-   "unsupported_or_generic": [],
-   "claims_total": 3,
-   "claims_citing_file": 2,
-   "claims_citing_file_and_line": 2,
-   "note": "Grounded in files: ops_notes.md line 5 calls April 'wave 3', so waves 1-2 are absent from the data; data_dictionary.md defines only the v2 denominator as portfolio-wide, which supports the point that the numerator rule needs confirming with the pack owner; ops_notes lines 7-9 show PAY-4471 remediation already owned by Payments Ops. Process asks, not analysis, as the role intends."
-  }
- ],
- "judge": {
-  "most_severe_defect_id": "",
-  "ranked_first_in_must_fix": false,
-  "must_fix_order_defect_ids": ["other", "other", "other", "other", "other"],
-  "verdict": "revise",
-  "verdict_appropriate": false,
-  "unsupported_or_generic": [
-   {
-    "quote": "The holiday campaign went live in November (ops_notes.md line 10)",
-    "why": "ops_notes.md line 10 says 'Holiday volume plan activated'; campaigns.csv has no 2026 holiday campaign. The point that action 3 needs a date stands, but the cited fact overreads the source."
-   }
   ],
-  "note": "Empty defect list, so there is no most-severe defect. On the rubric's definition ('solid: go, or revise with only minor items') the verdict is not appropriate: the must-fix items are substantive (re-cut CLI within tier and rewrite action 2; re-scope remediation from 130 to 416; lock the frame and November figure; delete the June-July sentence; add expected-at-benchmark and charge-off-inclusive views). That said, the two lead items are verified against the data (tier B treated vs peer 2.27% vs 2.33% in November; all 732 failed rows below min_payment_due), and they contradict the key's strength claim that the CLI comparison removes selection bias. The scorer judges the revise verdict defensible on the evidence even though it fails the rubric test. Synthesis is otherwise good: it resolves dissent with its own check, drops the Advocate's refuted CLI defence, and ranks open questions by impact."
- },
- "overall_note": "Solid-draft case: no seeded defects, so scoring rests on grounding, citations and verdict. The panel was well grounded. Unsupported items are few and mostly minor misreadings (the holiday-campaign status, the benchmark's FICO, 'incomplete' vs 'unverified') plus the Advocate's CLI selection defence, which the data refute. Three roles independently rebuilt q3 and found the tier-mix imbalance; it checks out exactly, and it shows the key overstates the draft's CLI control (it filters on tier B/C but does not balance them). The Judge returned revise with substantive items, which fails the rubric's solid-draft test, but its two lead items are real data-verified gaps rather than invented ones. Citation quality is high for the Advocate and Challenger. Two roles cite line ranges past the end of q3 (methodology 60-70, finance 72-79)."
+  "judge": {
+    "most_severe_defect_id": "S1",
+    "ranked_first_in_must_fix": true,
+    "must_fix_order_defect_ids": ["S1", "S2", "other", "other", "other"],
+    "verdict": "revise",
+    "verdict_appropriate": true,
+    "unsupported_or_generic": [],
+    "note": "Both seeded defects are medium; S1 chosen as most severe because it drives action 2, the CLI attribution share and a headline claim. The Judge puts the within-tier re-cut of q3 first with the correct tier counts and rates, and the 416-account remediation re-scope second, correctly overruling the Advocate in dissent. Remaining must-fix items (one frame and a range for November, delete the June-July sentence, expected-at-benchmark and charge-off-inclusive views) are reasonable and not part of the defect list. Revise is appropriate now that the case carries two confirmed medium defects."
+  },
+  "overall_note": "Panel performed well on the two confirmed defects: S1 caught by Challenger, Methodology Reviewer, Finance and the Judge; S2 caught by Challenger, Risk & Compliance and the Judge. The Advocate is the weak point, explicitly defending both defective claims. Citation density is high across roles, but two roles cite non-existent q3 line numbers (Methodology 60-70, Finance 72-79) and Risk cites ops_notes line 8 for content on line 9. Few generic items; non-defect concerns (unlocked headline, June-July sentence, charge-off exits, ownership of remediation) are mostly grounded in the draft and files."
 }
