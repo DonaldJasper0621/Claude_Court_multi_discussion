@@ -1,5 +1,7 @@
 # Five entry points matching the stages of a BA project.
-# `panel` lists default panelist role ids (files in roles/panel/).
+# `panel` lists the legacy pipeline's panelists (files in roles/panel/).
+# `full_panel` lists the full pipeline's two panelists; the Challenger always
+# joins them, and risk_compliance joins when the evidence pass finds customer impact.
 # `emphasis` is injected into every role's prompt for this mode.
 # `judge_focus` is injected into the Judge's prompt only.
 
@@ -8,6 +10,7 @@ framing:
   description: Project start. Is this the right problem to solve?
   input_hint: A problem statement, the ask you received, and your first-cut framing.
   panel: [director, senior_manager, strategy_partner, methodology_reviewer, customer]
+  full_panel: [director, strategy_partner]
   emphasis: |
     The material is a problem statement at the start of a project, before any
     analysis has been done. Your job is to test the framing, not the answer.
@@ -25,6 +28,7 @@ method:
   description: Analysis design. Will the approach survive scrutiny?
   input_hint: Your analytical approach, data sources, metric definitions, test design, sizing method.
   panel: [methodology_reviewer, finance, risk_compliance, tech_product, senior_manager]
+  full_panel: [methodology_reviewer, finance]
   emphasis: |
     The material describes an analytical approach that has not yet been
     executed. Focus on whether the method will produce a defensible answer:
@@ -41,6 +45,7 @@ preread:
   description: Before a deck or memo goes to leadership. Full rehearsal.
   input_hint: Deck outline (slide titles and key messages) or memo. Use placeholders for real figures.
   panel: [director, senior_manager, methodology_reviewer, risk_compliance, finance, tech_product, customer]
+  full_panel: [director, methodology_reviewer]
   emphasis: |
     The material is about to be sent to leadership. Read it exactly as you
     would a pre-read the night before the meeting. React to what is actually on
@@ -58,6 +63,7 @@ stakeholder:
   description: Before a meeting with one function. Predict objections.
   input_hint: What you are asking for, from whom, and what you already know about their position. Override the panel with --panel.
   panel: [risk_compliance, tech_product, finance, ops]
+  full_panel: [risk_compliance, finance]
   emphasis: |
     The author is about to meet a specific function to ask for something:
     approval, resources, data, a process change. Respond as that function
@@ -74,6 +80,7 @@ decide:
   description: Choosing between options. The Judge must pick.
   input_hint: The options, your criteria, what you know about each, and your current lean.
   panel: [director, senior_manager, finance, strategy_partner, methodology_reviewer, tech_product]
+  full_panel: [director, finance]
   emphasis: |
     The material lays out two or more options. Evaluate them from your seat.
     State which option you would support and why, what would change your mind,
@@ -89,6 +96,7 @@ review:
   description: Work in progress. Is the analysis sound and complete before it becomes a recommendation?
   input_hint: Your current findings, the hypotheses you tested, metric definitions and the queries behind them. Point --context at the analysis files so the panel can check them.
   panel: [methodology_reviewer, senior_manager, finance, risk_compliance, cross_lob_ba]
+  full_panel: [methodology_reviewer, senior_manager]
   emphasis: |
     The material is an analysis in progress, not a finished deck. The analyst
     wants to know whether the diagnosis is sound and complete before building
@@ -109,6 +117,7 @@ grade:
   description: Practice scenarios. Compare the analyst's diagnosis with the sealed answer key and coach them.
   input_hint: Your final diagnosis and recommendation. Pass --answer-key with the sealed key file; only the Judge reads it.
   panel: [methodology_reviewer, director]
+  full_panel: [methodology_reviewer, director]
   judge_schema: GradeReport
   emphasis: |
     This is a practice scenario with synthetic data. The analyst has written

@@ -171,6 +171,86 @@ class GradeReport(BaseModel):
 
 
 # --------------------------------------------------------------------------- #
+# Evidence pass (full panel): one agent reads the files once for everyone
+# --------------------------------------------------------------------------- #
+
+
+class Citation(BaseModel):
+    file: str = Field(description="Project-relative path as listed under '# Project files'.")
+    location: str = Field(description="Line number(s), query clause, column, or row filter. Empty only if the whole file is meant.")
+    shows: str = Field(description="What this location shows, in one sentence.")
+
+
+class Fact(BaseModel):
+    id: str = Field(description="F1, F2, ... in order. Reviewers cite these ids.")
+    about: Literal["claim_in_material", "definition", "data_observation"] = Field(
+        description="claim_in_material: a claim the material makes, checked against the files. definition: how a metric, "
+        "population or window is actually defined in the files. data_observation: something in the data the material does not mention."
+    )
+    claim: str = Field(description="The material's claim in its own words, or empty for a data_observation.")
+    finding: str = Field(description="What the files actually show. Neutral, no opinion on the recommendation.")
+    status: Literal["confirmed", "contradicted", "partly_supported", "unverifiable"]
+    sources: list[Citation]
+    how_checked: str = Field(description="The query, count or reading that produced the finding, briefly.")
+
+
+class FactsSheet(BaseModel):
+    material_in_one_line: str
+    facts: list[Fact] = Field(description="Every checkable claim, the key metric definitions, and anything in the data a reviewer would need.")
+    customer_impact: bool = Field(
+        description="True if the recommendation would change something customers experience: pricing, limits, eligibility, "
+        "collections treatment, segmentation used for treatment, communications."
+    )
+    customer_impact_note: str
+    files_read: list[str]
+    not_checked: list[str] = Field(description="What could not be checked from the files and why.")
+
+
+# --------------------------------------------------------------------------- #
+# Quick review: one agent, several angles, files read once
+# --------------------------------------------------------------------------- #
+
+Angle = Literal["data_method", "logic_decision", "business_economics", "risk_compliance"]
+
+
+class ReviewPoint(BaseModel):
+    point: str
+    kind: Literal["demonstrated_flaw", "suspicion"]
+    severity: Severity
+    evidence: list[Citation] = Field(description="Empty only for a suspicion; then say in what_would_close_it what would settle it.")
+    changes_conclusion: bool = Field(description="True if, left unfixed, it changes the conclusion, the recommendation, or a number it rests on.")
+    what_would_close_it: str
+
+
+class AngleReview(BaseModel):
+    angle: Angle
+    points: list[ReviewPoint] = Field(description="The one to three points that matter from this angle. Empty if the draft is sound from here.")
+
+
+class DroppedPoint(BaseModel):
+    point: str
+    why_dropped: str = Field(description="What in the files or the material answers it.")
+
+
+class Defense(BaseModel):
+    strongest_case_for_the_draft: str = Field(description="The best honest case that the draft is right as written.")
+    dropped: list[DroppedPoint] = Field(description="Points you raised or considered and then dropped because the evidence answers them.")
+
+
+class QuickReview(BaseModel):
+    verdict: Literal["go", "revise", "no_go"]
+    headline: str = Field(description="One sentence, answer first.")
+    risk_angle_applies: bool
+    risk_angle_reason: str
+    angles: list[AngleReview] = Field(description="data_method, logic_decision, business_economics, and risk_compliance only if it applies.")
+    defense: Defense
+    must_fix: list[str] = Field(description="Only points with evidence that change the conclusion, ordered by importance, each naming its file and location.")
+    likely_questions: list[LikelyQuestion]
+    checked: list[str] = Field(description="What you opened or ran and what it showed, one line each.")
+    not_checked: list[str]
+
+
+# --------------------------------------------------------------------------- #
 # Coach post-pass
 # --------------------------------------------------------------------------- #
 
@@ -256,8 +336,12 @@ class Session(BaseModel):
     output_language: str = "en"
     context_paths: list[str] = Field(default_factory=list, description="Project files the roles may read.")
     answer_key: Optional[str] = None  # path to a sealed answer key (grade mode)
+    pipeline: Literal["legacy", "full", "quick"] = "legacy"  # sessions written before P2 are legacy
+    storyline_requested: bool = False  # full pipeline: run the Coach storyline pass after the Judge
 
     structure: Optional[StructureAnalysis] = None
+    facts: Optional[FactsSheet] = None
+    quick: Optional[QuickReview] = None
     advocate: Optional[AdvocateOutput] = None
     challenger: Optional[ChallengerOutput] = None
     panel: list[PanelistResult] = Field(default_factory=list)

@@ -121,14 +121,15 @@ def cmd_run(cfg: Config, args: argparse.Namespace) -> int:
 def cmd_modes(cfg: Config, _args: argparse.Namespace) -> int:
     for mode in cfg.modes.values():
         print(f"{mode.id:12s} {mode.title} — {mode.description}")
-        print(f"{'':12s} panel: {', '.join(mode.panel)}")
+        print(f"{'':12s} full panel: challenger, {', '.join(mode.full_panel)} (+ risk_compliance if customers are affected)")
+        print(f"{'':12s} legacy panel: {', '.join(mode.panel)}")
         print(f"{'':12s} input: {mode.input_hint}")
     return 0
 
 
 def cmd_roles(cfg: Config, _args: argparse.Namespace) -> int:
     print("Mechanism (always present):")
-    for rid in ("coach", "advocate", "challenger", "judge"):
+    for rid in ("quick_reviewer", "evidence", "challenger", "judge", "coach", "advocate"):
         print(f"  {rid:22s} {cfg.mechanism(rid).name}")
     print("Panel (select with --panel / --add):")
     for role in cfg.panel_roles():
@@ -195,8 +196,16 @@ def cmd_stage_init(cfg: Config, args: argparse.Namespace) -> int:
     except (ValueError, FileNotFoundError) as e:
         _err(str(e))
         return 2
-    session_dir = init_session(cfg, mode_id=args.mode, input_text=input_text, worry=args.worry, panel_ids=panel_ids,
-                               context_paths=_context_paths(args), answer_key=args.answer_key)
+    if args.pipeline == "quick" and (args.panel or args.add):
+        _err("--panel/--add apply to the full and legacy pipelines; the quick review is one agent")
+        return 2
+    try:
+        session_dir = init_session(cfg, mode_id=args.mode, input_text=input_text, worry=args.worry, panel_ids=panel_ids,
+                                   context_paths=_context_paths(args), answer_key=args.answer_key,
+                                   pipeline=args.pipeline, storyline=args.storyline)
+    except ValueError as e:
+        _err(str(e))
+        return 2
     print(advance(cfg, session_dir).format())
     return 0
 
@@ -281,11 +290,15 @@ def build_parser() -> argparse.ArgumentParser:
     st_sub = st.add_subparsers(dest="stage_command", required=True)
     si = st_sub.add_parser("init", help="Create a session and write the first stage's prompt files.")
     _add_run_args(si)
+    si.add_argument("--pipeline", choices=["quick", "full", "legacy"], default="quick",
+                    help="quick: one agent, several angles (default). full: evidence pass, challenger + 2 panelists, Judge. "
+                         "legacy: the pre-P2 panel with Coach pre-pass. grade mode always runs full.")
+    si.add_argument("--storyline", action="store_true", help="Full pipeline: add the Coach's storyline pass after the Judge.")
     si.set_defaults(func=cmd_stage_init)
     sn = st_sub.add_parser("next", help="Ingest written outputs, write the next stage's prompts, or render when done.")
     sn.add_argument("session", help="Session id or path.")
     sn.add_argument("--skip", help="Comma-separated role keys to mark as failed and move past.")
-    sn.add_argument("--until", help="Stop after this stage (coach_pre, panel, judge, coach_post).")
+    sn.add_argument("--until", help="Stop after this stage (e.g. judge).")
     sn.set_defaults(func=cmd_stage_next)
 
     sub.add_parser("modes", help="List modes and their default panels.").set_defaults(func=cmd_modes)

@@ -6,7 +6,11 @@ write the matching JSON output. `advance()` ingests whatever outputs exist,
 validates them against the role's schema, and writes the prompts for the next
 stage. When every stage is complete it renders the report.
 
-Stages: coach_pre -> panel (advocate, challenger, panelists) -> judge -> coach_post
+Pipelines (a session's `pipeline` field):
+
+    quick   review (one agent, files read once, several angles)
+    full    evidence -> panel (challenger + 2 panelists, no file access) -> judge [-> coach_post if asked]
+    legacy  coach_pre -> panel (advocate, challenger, panelists) -> judge -> coach_post
 """
 
 from __future__ import annotations
@@ -25,17 +29,25 @@ from .schemas import (
     AdvocateOutput,
     CallMeta,
     ChallengerOutput,
+    FactsSheet,
     GradeReport,
     JudgeBrief,
     PanelistOutput,
     PanelistResult,
+    QuickReview,
     Session,
     Storyline,
     StructureAnalysis,
     Usage,
 )
 
-STAGE_ORDER = ["coach_pre", "panel", "judge", "coach_post"]
+PIPELINES = {
+    "quick": ["review"],
+    "full": ["evidence", "panel", "judge", "coach_post"],
+    "legacy": ["coach_pre", "panel", "judge", "coach_post"],
+}
+STAGE_ORDER = PIPELINES["legacy"]  # kept for callers that predate pipelines
+RISK_ROLE = "risk_compliance"
 ORCHESTRATED_MODEL = "orchestrated"  # model is whoever runs the prompt files
 
 
@@ -79,6 +91,7 @@ class _Expected:
     schema: type[BaseModel]
     system: list[dict[str, Any]]
     user: str
+    file_access: bool = True
 
 
 # --------------------------------------------------------------------------- #
@@ -95,11 +108,18 @@ def init_session(
     panel_ids: list[str] | None = None,
     context_paths: list[str] | None = None,
     answer_key: str | None = None,
+    pipeline: str = "quick",
+    storyline: bool = False,
 ) -> Path:
     mode = cfg.modes.get(mode_id)
     if mode is None:
         raise ValueError(f"Unknown mode '{mode_id}'. Available: {', '.join(cfg.modes)}")
-    session, _ = new_session(cfg, mode, input_text, worry, panel_ids, context_paths=context_paths, answer_key=answer_key)
+    if pipeline not in PIPELINES:
+        raise ValueError(f"Unknown pipeline '{pipeline}'. One of: {', '.join(PIPELINES)}")
+    if pipeline == "quick" and mode.judge_schema != "JudgeBrief":
+        pipeline = "full"  # grading needs the Judge and its sealed key; there is no quick grade
+    session, _ = new_session(cfg, mode, input_text, worry, panel_ids, context_paths=context_paths, answer_key=answer_key,
+                             pipeline=pipeline, storyline=storyline)
     return save_session(session, cfg.sessions_dir)
 
 
@@ -107,14 +127,15 @@ def advance(cfg: Config, session_dir: Path, *, skip: list[str] | None = None, un
     """Ingest outputs, write the next stage's prompts, or finish. `until` stops
     the pipeline after that stage (e.g. "judge" to skip the storyline pass)."""
     session = load_session(session_dir)
-    panel_roles = [cfg.panelist(rid) for rid in session.panel_ids]
     prompts = prompts_for(cfg, session, inline_context=False)  # subagents read files themselves
     skip = set(skip or [])
-    if until and until not in STAGE_ORDER:
-        raise ValueError(f"unknown stage '{until}'; one of {', '.join(STAGE_ORDER)}")
-    stages = STAGE_ORDER[: STAGE_ORDER.index(until) + 1] if until else STAGE_ORDER
+    order = PIPELINES[session.pipeline]
+    if until and until not in order:
+        raise ValueError(f"unknown stage '{until}' for the {session.pipeline} pipeline; one of {', '.join(order)}")
+    stages = order[: order.index(until) + 1] if until else order
 
     for stage in stages:
+        panel_roles = [cfg.panelist(rid) for rid in session.panel_ids]  # the evidence pass may add one
         expected = _expected_for(stage, cfg, prompts, session, panel_roles)
         pending: list[Pending] = []
         stage_dir = session_dir / "stages" / stage
@@ -135,8 +156,11 @@ def advance(cfg: Config, session_dir: Path, *, skip: list[str] | None = None, un
                 except (ValidationError, ValueError, json.JSONDecodeError) as e:
                     error = _short(str(e))
             stage_dir.mkdir(parents=True, exist_ok=True)
-            prompt_path.write_text(_render_prompt(exp, out_path, has_context=bool(session.context_paths)), encoding="utf-8")
+            prompt_path.write_text(_render_prompt(exp, out_path, has_context=bool(session.context_paths) and exp.file_access),
+                                   encoding="utf-8")
             pending.append(Pending(exp.key, exp.role.name, exp.schema.__name__, prompt_path, out_path, error))
+        if stage == "evidence":
+            _maybe_add_risk(cfg, session)
         if stage == "panel":
             _finalize_panel(session, panel_roles)
         if pending:
@@ -179,28 +203,44 @@ def redact_answer_key(session_dir: Path) -> bool:
 
 
 def _expected_for(stage: str, cfg: Config, prompts: Prompts, session: Session, panel_roles: list[Role]) -> list[_Expected]:
+    # In the full pipeline only the evidence pass reads files; everyone after it works from the facts sheet.
+    files = prompts.legacy
+    if stage == "review":
+        sys_, user = prompts.quick()
+        return [_Expected("review", cfg.mechanism("quick_reviewer"), QuickReview, sys_, user)]
+    if stage == "evidence":
+        sys_, user = prompts.evidence()
+        return [_Expected("evidence", cfg.mechanism("evidence"), FactsSheet, sys_, user)]
     if stage == "coach_pre":
         sys_, user = prompts.coach_pre()
         return [_Expected("coach_pre", cfg.mechanism("coach"), StructureAnalysis, sys_, user)]
     if stage == "panel":
         out: list[_Expected] = []
-        sys_, user = prompts.advocate(session.structure)
-        out.append(_Expected("advocate", cfg.mechanism("advocate"), AdvocateOutput, sys_, user))
-        sys_, user = prompts.challenger(session.structure)
-        out.append(_Expected("challenger", cfg.mechanism("challenger"), ChallengerOutput, sys_, user))
+        if prompts.legacy:
+            sys_, user = prompts.advocate(session.structure)
+            out.append(_Expected("advocate", cfg.mechanism("advocate"), AdvocateOutput, sys_, user))
+        sys_, user = prompts.challenger(session.structure, session.facts)
+        out.append(_Expected("challenger", cfg.mechanism("challenger"), ChallengerOutput, sys_, user, files))
         for role in panel_roles:
-            sys_, user = prompts.panelist(role, session.structure)
-            out.append(_Expected(role.id, role, PanelistOutput, sys_, user))
+            sys_, user = prompts.panelist(role, session.structure, session.facts)
+            out.append(_Expected(role.id, role, PanelistOutput, sys_, user, files))
         return out
     if stage == "judge":
         sys_, user = prompts.judge(session, panel_roles)
-        return [_Expected("judge", cfg.mechanism("judge"), prompts.judge_schema, sys_, user)]
+        return [_Expected("judge", cfg.mechanism("judge"), prompts.judge_schema, sys_, user, files)]
     if stage == "coach_post":
-        if prompts.grading:
-            return []  # no storyline pass in grade mode
+        if prompts.grading or not (prompts.legacy or session.storyline_requested):
+            return []  # no storyline pass in grade mode, and only on request in the full pipeline
         sys_, user = prompts.coach_post(session)
-        return [_Expected("coach_post", cfg.mechanism("coach"), Storyline, sys_, user)]
+        return [_Expected("coach_post", cfg.mechanism("coach"), Storyline, sys_, user, files)]
     raise ValueError(stage)
+
+
+def _maybe_add_risk(cfg: Config, session: Session) -> None:
+    """Risk and compliance joins the full panel only when the recommendation
+    changes what customers experience, as the evidence pass judged it."""
+    if session.facts and session.facts.customer_impact and RISK_ROLE not in session.panel_ids and RISK_ROLE in cfg.roles:
+        session.panel_ids.append(RISK_ROLE)
 
 
 def _is_ingested(session: Session, key: str) -> bool:
@@ -208,6 +248,10 @@ def _is_ingested(session: Session, key: str) -> bool:
         return True
     if key == "coach_pre":
         return session.structure is not None
+    if key == "evidence":
+        return session.facts is not None
+    if key == "review":
+        return session.quick is not None
     if key == "advocate":
         return session.advocate is not None
     if key == "challenger":
@@ -226,6 +270,10 @@ def _record(session: Session, exp: _Expected, parsed: BaseModel | None, *, error
         session.errors[key] = error
     if key == "coach_pre":
         session.structure = parsed  # type: ignore[assignment]
+    elif key == "evidence":
+        session.facts = parsed  # type: ignore[assignment]
+    elif key == "review":
+        session.quick = parsed  # type: ignore[assignment]
     elif key == "advocate":
         session.advocate = parsed  # type: ignore[assignment]
     elif key == "challenger":
@@ -268,7 +316,7 @@ def _render_prompt(exp: _Expected, out_path: Path, *, has_context: bool = False)
         "You may read the project files listed under '# Project files' in the USER section, and nothing else: "
         "never other roles' outputs or anything in the session directory. "
         if has_context else
-        "Do not read other roles' outputs or any other file in the session directory. "
+        "Do not open any file other than this one: everything you may use is in the SYSTEM and USER sections. "
     )
     return (
         f"# How to respond\n\n"

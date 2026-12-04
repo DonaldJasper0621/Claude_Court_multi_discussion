@@ -8,6 +8,7 @@ from pathlib import Path
 
 from rehearsal.config import SEALED_DENY_RULES, init_project, load_config, write_project_settings
 from rehearsal.engine import load_session
+from rehearsal import schemas
 from rehearsal.llm import mock_instance
 from rehearsal.schemas import AdvocateOutput, ChallengerOutput, GradeReport, JudgeBrief, PanelistOutput, StructureAnalysis
 from rehearsal.staging import ANSWER_KEY_HEADER, advance, init_session
@@ -18,7 +19,7 @@ SCHEMAS = {"StructureAnalysis": StructureAnalysis, "AdvocateOutput": AdvocateOut
 
 def _answer_all(report):
     for p in report.pending:
-        p.output_path.write_text(mock_instance(SCHEMAS[p.schema_name]).model_dump_json())
+        p.output_path.write_text(mock_instance(getattr(schemas, p.schema_name)).model_dump_json())
 
 
 def test_init_writes_deny_rules_and_merges(tmp_path):
@@ -64,7 +65,7 @@ def test_grade_redacts_key_from_judge_prompt_when_done(tmp_path):
 def test_until_judge_skips_storyline(tmp_path):
     proj = tmp_path / "p"; proj.mkdir(); init_project(proj)
     cfg = load_config(proj / ".rehearsal")
-    sdir = init_session(cfg, mode_id="review", input_text="findings", panel_ids=["finance"])
+    sdir = init_session(cfg, mode_id="review", input_text="findings", panel_ids=["finance"], pipeline="full", storyline=True)
     for _ in range(3):
         r = advance(cfg, sdir, until="judge")
         assert not r.done
