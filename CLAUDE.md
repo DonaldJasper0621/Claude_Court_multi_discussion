@@ -25,7 +25,8 @@ rehearsal/                  the package
   schemas.py                output contracts (single source of truth; the app embeds the JSON Schema)
   config.py                 discovery: REHEARSAL_ROOT > nearest .rehearsal/ > bundled assets; `init_project`
   engine.py                 Prompts (shared prompt assembly), async API runner, context_block, read_answer_key
-  staging.py                staged runner driven by an orchestrator (the skill): prompt files in, JSON out
+  staging.py                staged runner driven by an orchestrator (the skill): prompt files in, JSON out;
+                            pipelines quick | full | legacy
   report.py + templates/    HTML report
   cli.py                    rehearse run|stage|init|install-skills|where|modes|roles|sessions|debrief
 app/template.html           web app source; app/dist/index.html is built by scripts/build_app.py
@@ -38,11 +39,12 @@ tests/                      pytest, mock backend, no network
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 24 tests
+pytest                                   # 32 tests
 python scripts/build_app.py              # rebuild app/dist/index.html, then republish to the artifact URL in README
 rehearse init <dir>                      # give a project its own .rehearsal/ and skills
 rehearse where                           # which config/project/sessions are in use
-rehearse stage init -m review -i docs/x.md -c analysis/   # what /rehearse drives
+rehearse stage init -m review -i docs/x.md -c analysis/   # what /rehearse drives (quick review)
+rehearse stage init -m preread -i docs/x.md -c analysis/ --pipeline full   # full panel
 ```
 
 ## Conventions
@@ -59,5 +61,10 @@ rehearse stage init -m review -i docs/x.md -c analysis/   # what /rehearse drive
   chat, commits or files. The practice project's own `CLAUDE.md` repeats this.
 - Never commit any `sessions/` directory. No real customer data, real figures
   or internal documents anywhere in this repo; synthetic data is fine.
+- Merging: the owner authorizes Claude to squash-merge a pull request Claude
+  opened into `main` once `pytest` passes on the branch, then fast-forward
+  its working branch to the new `main`. Never force-push `main`, never merge a
+  pull request someone else opened, never merge with failing tests. If a
+  permission check still blocks the merge, stop and give the owner the PR link.
 - Default CLI model is `claude-opus-5-5`; the app uses tiers (`complex` for
   Coach and Judge, `default` for the panel). Commit messages name no models.

@@ -5,9 +5,10 @@ round stages a `review` run per case, an orchestrator (a Claude Code session)
 plays the roles, an independent scorer compares every role's output with the
 defect list, and this script aggregates the scores.
 
-    python tests/quality/run_quality.py prepare <round> [--cases a,b]
+    python tests/quality/run_quality.py prepare <round> [--cases a,b] [--pipeline full|quick|legacy]
     python tests/quality/run_quality.py next <round> <case>      # after a stage's agents finish
-    python tests/quality/run_quality.py score <round> <case>     # writes the scorer's prompt
+    python tests/quality/run_quality.py score <round> <case> [--judge-only]   # writes the scorer's prompt
+    python tests/quality/run_quality.py rejudge <src_round> <case> <new_round>  # same panel outputs, current Judge
     python tests/quality/run_quality.py summarize <round>        # after scores.json exist
     python tests/quality/run_quality.py compare <round1> <round2>
 
@@ -40,7 +41,7 @@ from rehearsal.staging import advance, init_session  # noqa: E402
 
 DATA_DIR = ROOT / "playground" / "cobrand-delinquency" / "data" / "cobrand_delinquency"
 DATA_CONTEXT = ["data_dictionary.md", "ops_notes.md", "kpi_report_as_published.csv", "campaigns.csv", "accounts.csv", "monthly_performance.csv"]
-ROLE_KEYS = ["coach_pre", "advocate", "challenger", "methodology_reviewer", "senior_manager", "finance", "risk_compliance", "cross_lob_ba"]
+ROLE_KEYS = ["review", "evidence", "coach_pre", "advocate", "challenger", "methodology_reviewer", "senior_manager", "finance", "risk_compliance", "cross_lob_ba"]
 
 
 # --------------------------------------------------------------------------- #
@@ -129,20 +130,26 @@ def cmd_prepare(args):
         cfg = cfg_for(args.round, case)
         context = [str(cd / "queries")] + [str(DATA_DIR / f) for f in DATA_CONTEXT]
         sdir = init_session(cfg, mode_id="review", input_text=(cd / "draft.md").read_text(encoding="utf-8"),
-                            worry=None, context_paths=context)
+                            worry=None, context_paths=context, pipeline=args.pipeline)
         rd = results_dir(args.round, case)
-        (rd / "timing.json").write_text(json.dumps({"case": case, "round": args.round, "session_dir": str(sdir),
+        (rd / "timing.json").write_text(json.dumps({"case": case, "round": args.round, "session_dir": str(sdir), "pipeline": args.pipeline,
                                                      "started_at": datetime.now().isoformat(timespec="seconds"),
                                                      "started_monotonic": time.time(), "stages": {}}, indent=2))
         print(f"=== {case}")
-        print(advance(cfg, sdir, until="judge").format())
+        print(advance(cfg, sdir, until=_until(sdir)).format())
+
+
+def _until(sdir: Path) -> str | None:
+    """Rounds stop at the Judge; a quick review has no Judge stage."""
+    return None if load_session(sdir).pipeline == "quick" else "judge"
 
 
 def cmd_next(args):
     cfg = cfg_for(args.round, args.case)
     rd = results_dir(args.round, args.case)
     t = json.loads((rd / "timing.json").read_text())
-    report = advance(cfg, session_dir(args.round, args.case), until="judge", skip=(args.skip or "").split(",") if args.skip else None)
+    sdir = session_dir(args.round, args.case)
+    report = advance(cfg, sdir, until=_until(sdir), skip=(args.skip or "").split(",") if args.skip else None)
     now = time.time()
     if report.done:
         t["finished_at"] = datetime.now().isoformat(timespec="seconds")
@@ -159,12 +166,19 @@ def cmd_score(args):
     s = load_session(sdir)
     defects = defects_for(args.case)
     outputs = {}
+    if s.quick: outputs["review"] = s.quick.model_dump()
+    if s.facts: outputs["evidence"] = s.facts.model_dump()
     if s.structure: outputs["coach_pre"] = s.structure.model_dump()
     if s.advocate: outputs["advocate"] = s.advocate.model_dump()
     if s.challenger: outputs["challenger"] = s.challenger.model_dump()
     for r in s.panel:
         outputs[r.role_id] = r.output.model_dump() if r.output else {"error": r.error}
-    judge = s.judge.model_dump() if s.judge else {"error": s.errors.get("judge")}
+    if s.quick:  # the quick reviewer is its own Judge: its verdict and must_fix are scored as the Judge's
+        judge = {"verdict": s.quick.verdict, "headline": s.quick.headline, "must_fix_before_sending": s.quick.must_fix}
+    else:
+        judge = s.judge.model_dump() if s.judge else {"error": s.errors.get("judge")}
+    if args.judge_only:
+        outputs = {}
     out_path = rd / "scores.json"
     prompt = f"""# Scoring task
 
@@ -190,6 +204,9 @@ Rules:
   must-fix items to defect ids in order.
 - A solid draft has an empty defect list: then only unsupported items, citation
   quality and verdict appropriateness matter.
+- "evidence" is a neutral facts sheet: it counts as catching a defect if one of
+  its facts pins the specific problem, even without calling it a problem.
+{"- JUDGE-ONLY: no role outputs are included. Write `roles` as an empty list and score only the Judge." + chr(10) if args.judge_only else ""}
 - You may open the case files under {case_dir(args.case)} and the data files
   under {DATA_DIR} to check a role's claim. Do not open anything else.
 
@@ -213,6 +230,31 @@ Rules:
     (rd / "scoring.prompt.md").write_text(prompt, encoding="utf-8")
     print(rd / "scoring.prompt.md")
     print("expected output:", out_path)
+
+
+def cmd_rejudge(args):
+    """Copy a finished round's session for one case, clear the Judge, and stage
+    it again with the current Judge role. Isolates a Judge change from a panel
+    change, at the cost of one Judge and one judge-only scorer."""
+    import shutil
+    src = session_dir(args.src_round, args.case)
+    cfg = cfg_for(args.new_round, args.case)
+    dst = cfg.sessions_dir / src.name
+    if dst.exists():
+        raise SystemExit(f"{dst} exists; pick a new round name")
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("judge", "coach_post", "report.html"))
+    s = load_session(dst)
+    s.judge, s.grade, s.storyline = None, None, None
+    s.errors.pop("judge", None); s.errors.pop("coach_post", None)
+    s.calls = [c for c in s.calls if c.role_id not in ("judge", "coach_post")]
+    (dst / "session.json").write_text(s.model_dump_json(indent=2), encoding="utf-8")
+    rd = results_dir(args.new_round, args.case)
+    (rd / "timing.json").write_text(json.dumps({"case": args.case, "round": args.new_round, "session_dir": str(dst),
+                                                 "pipeline": s.pipeline, "rejudge_of": args.src_round,
+                                                 "started_at": datetime.now().isoformat(timespec="seconds"),
+                                                 "started_monotonic": time.time(), "stages": {}}, indent=2))
+    report = advance(cfg, dst, until="judge")
+    print(report.format())
 
 
 def _load_scores(rnd: str) -> dict[str, CaseScore]:
@@ -312,9 +354,12 @@ def cmd_compare(args):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("prepare"); a.add_argument("round"); a.add_argument("--cases"); a.set_defaults(func=cmd_prepare)
+    a = sub.add_parser("prepare"); a.add_argument("round"); a.add_argument("--cases")
+    a.add_argument("--pipeline", choices=["full", "quick", "legacy"], default="full"); a.set_defaults(func=cmd_prepare)
     a = sub.add_parser("next"); a.add_argument("round"); a.add_argument("case"); a.add_argument("--skip"); a.set_defaults(func=cmd_next)
-    a = sub.add_parser("score"); a.add_argument("round"); a.add_argument("case"); a.set_defaults(func=cmd_score)
+    a = sub.add_parser("score"); a.add_argument("round"); a.add_argument("case"); a.add_argument("--judge-only", action="store_true")
+    a.set_defaults(func=cmd_score)
+    a = sub.add_parser("rejudge"); a.add_argument("src_round"); a.add_argument("case"); a.add_argument("new_round"); a.set_defaults(func=cmd_rejudge)
     a = sub.add_parser("summarize"); a.add_argument("round"); a.set_defaults(func=cmd_summarize)
     a = sub.add_parser("compare"); a.add_argument("round1"); a.add_argument("round2"); a.set_defaults(func=cmd_compare)
     args = p.parse_args(argv)

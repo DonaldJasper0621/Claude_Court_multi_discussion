@@ -79,7 +79,7 @@ def test_grade_mode_uses_sealed_key_and_skips_storyline(tmp_path):
     (key_dir / "answer_key.md.b64").write_bytes(base64.b64encode(key_text.encode()))
 
     sdir = init_session(cfg, mode_id="grade", input_text="My diagnosis: it was seasonality.",
-                        answer_key=".rehearsal/scenarios/demo/answer_key.md.b64")
+                        answer_key=".rehearsal/scenarios/demo/answer_key.md.b64", pipeline="legacy")
     r = advance(cfg, sdir)
     r.pending[0].output_path.write_text(mock_instance(StructureAnalysis).model_dump_json())
     r = advance(cfg, sdir)

@@ -46,6 +46,21 @@ class Mode:
     emphasis: str
     judge_focus: str
     judge_schema: str = "JudgeBrief"  # name of the schema the Judge answers with
+    full_panel: list[str] = field(default_factory=list)  # panelists in the full pipeline (with the Challenger)
+
+
+# Panelists for the full pipeline when a project's modes.yaml predates P2.
+# Two per mode; the Challenger always sits with them, and risk_compliance
+# joins when the evidence pass finds customer impact.
+FULL_PANEL_DEFAULT = {
+    "framing": ["director", "strategy_partner"],
+    "method": ["methodology_reviewer", "finance"],
+    "preread": ["director", "methodology_reviewer"],
+    "stakeholder": ["risk_compliance", "finance"],
+    "decide": ["director", "finance"],
+    "review": ["methodology_reviewer", "senior_manager"],
+    "grade": ["methodology_reviewer", "director"],
+}
 
 
 @dataclass
@@ -162,11 +177,19 @@ def load_config(root: Path | None = None, project: Path | None = None) -> Config
 
     cfg.modes = _load_modes(cfg.path("modes"))
     cfg.roles = _load_roles(cfg.path("roles"))
+    if not cfg.bundled:
+        # A project's copy may predate a mechanism role (evidence, quick_reviewer):
+        # fall back to the bundled one rather than fail.
+        for rid, role in _load_roles(ASSETS / "roles").items():
+            if role.layer == "mechanism" and rid not in cfg.roles:
+                cfg.roles[rid] = role
 
     for mode in cfg.modes.values():
-        for rid in mode.panel:
+        if not mode.full_panel:
+            mode.full_panel = list(FULL_PANEL_DEFAULT.get(mode.id, mode.panel[:2]))
+        for rid in [*mode.panel, *mode.full_panel]:
             cfg.panelist(rid)  # validates
-    for required in ("coach", "advocate", "challenger", "judge"):
+    for required in ("coach", "advocate", "challenger", "judge", "evidence", "quick_reviewer"):
         cfg.mechanism(required)
     return cfg
 
@@ -288,6 +311,7 @@ def _load_modes(path: Path) -> dict[str, Mode]:
                 emphasis=m["emphasis"].strip(),
                 judge_focus=m["judge_focus"].strip(),
                 judge_schema=str(m.get("judge_schema", "JudgeBrief")),
+                full_panel=list(m.get("full_panel") or []),
             )
         except KeyError as e:
             raise ConfigError(f"modes.yaml: mode '{mode_id}' is missing key {e}") from e

@@ -11,6 +11,7 @@ from rehearsal.cli import main
 from rehearsal.config import ASSETS, load_config
 from rehearsal.debrief import debrief_from_file
 from rehearsal.engine import load_session
+from rehearsal import schemas
 from rehearsal.llm import mock_instance
 from rehearsal.schemas import (
     AdvocateOutput,
@@ -45,12 +46,12 @@ def _answer_all(report):
         text = p.prompt_path.read_text()
         assert "# SYSTEM" in text and "# USER" in text and "# SCHEMA" in text
         assert str(p.output_path) in text
-        p.output_path.write_text(mock_instance(SCHEMAS[p.schema_name]).model_dump_json())
+        p.output_path.write_text(mock_instance(getattr(schemas, p.schema_name)).model_dump_json())
 
 
 def test_staged_run_walks_all_four_stages(cfg):
     sample = (ROOT / "examples" / "inputs" / "sample_preread.md").read_text()
-    sdir = init_session(cfg, mode_id="preread", input_text=sample, worry="baseline")
+    sdir = init_session(cfg, mode_id="preread", input_text=sample, worry="baseline", pipeline="legacy")
     assert (sdir / "session.json").exists()
 
     r = advance(cfg, sdir)
@@ -87,7 +88,7 @@ def test_staged_run_walks_all_four_stages(cfg):
 
 
 def test_invalid_output_is_reported_and_retried(cfg):
-    sdir = init_session(cfg, mode_id="method", input_text="# Approach\nstuff")
+    sdir = init_session(cfg, mode_id="method", input_text="# Approach\nstuff", pipeline="legacy")
     r = advance(cfg, sdir)
     r.pending[0].output_path.parent.mkdir(parents=True, exist_ok=True)
     r.pending[0].output_path.write_text('{"not": "valid"}')
@@ -100,7 +101,7 @@ def test_invalid_output_is_reported_and_retried(cfg):
 
 
 def test_fenced_json_is_tolerated(cfg):
-    sdir = init_session(cfg, mode_id="method", input_text="# Approach\nstuff")
+    sdir = init_session(cfg, mode_id="method", input_text="# Approach\nstuff", pipeline="legacy")
     r = advance(cfg, sdir)
     r.pending[0].output_path.parent.mkdir(parents=True, exist_ok=True)
     body = mock_instance(StructureAnalysis).model_dump_json()
@@ -109,14 +110,14 @@ def test_fenced_json_is_tolerated(cfg):
 
 
 def test_skip_marks_role_failed_and_moves_on(cfg):
-    sdir = init_session(cfg, mode_id="stakeholder", input_text="ask", panel_ids=["ops", "finance"])
+    sdir = init_session(cfg, mode_id="stakeholder", input_text="ask", panel_ids=["ops", "finance"], pipeline="legacy")
     _answer_all(advance(cfg, sdir))
     r = advance(cfg, sdir)
     assert r.stage == "panel"
     # answer everything except finance, then skip it
     for p in r.pending:
         if p.key != "finance":
-            p.output_path.write_text(mock_instance(SCHEMAS[p.schema_name]).model_dump_json())
+            p.output_path.write_text(mock_instance(getattr(schemas, p.schema_name)).model_dump_json())
     r = advance(cfg, sdir, skip=["finance"])
     assert r.stage == "judge"
     s = load_session(sdir)
@@ -129,7 +130,7 @@ def test_skip_marks_role_failed_and_moves_on(cfg):
 def test_cli_stage_and_debrief_from_file(cfg, tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("REHEARSAL_ROOT", raising=False)
     # route sessions into tmp by patching config.yaml paths is heavier; use the API for init and the CLI for next
-    sdir = init_session(cfg, mode_id="decide", input_text="A or B", panel_ids=["director"])
+    sdir = init_session(cfg, mode_id="decide", input_text="A or B", panel_ids=["director"], pipeline="legacy")
     for _ in range(4):
         r = advance(cfg, sdir)
         _answer_all(r)

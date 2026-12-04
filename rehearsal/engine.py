@@ -26,6 +26,7 @@ from .schemas import (
     AdvocateOutput,
     CallMeta,
     ChallengerOutput,
+    FactsSheet,
     GradeReport,
     JudgeBrief,
     PanelistOutput,
@@ -137,6 +138,29 @@ def _structure_block(structure: StructureAnalysis | None) -> str:
     return "\n".join(lines) + "\n"
 
 
+def facts_block(facts: FactsSheet | None) -> str:
+    """The evidence pass's output, as the reviewers without file access see it."""
+    if facts is None:
+        return "# Facts sheet\n(unavailable for this run: the evidence pass failed. Say so where it limits you.)\n"
+    lines = [
+        "# Facts sheet (from the evidence pass, which read the project files; you cannot open them)",
+        "This is your evidence about the project files. Cite fact ids (F1, F2, ...) when you rely on one. "
+        "Do not assert anything about the files that the facts sheet does not show; if you need a check that is "
+        "not here, say it is unchecked.",
+        f"Material in one line: {facts.material_in_one_line}",
+        "",
+    ]
+    for f in facts.facts:
+        src = "; ".join(f"{c.file} {c.location}".strip() + (f" ({c.shows})" if c.shows else "") for c in f.sources)
+        claim = f" Claim: {f.claim}." if f.claim else ""
+        lines.append(f"- {f.id} [{f.about}, {f.status}]{claim} Finding: {f.finding} Sources: {src or 'none'}. How checked: {f.how_checked}")
+    lines.append("")
+    lines.append(f"Customer impact: {'yes' if facts.customer_impact else 'no'}. {facts.customer_impact_note}")
+    if facts.not_checked:
+        lines.append("Not checked: " + "; ".join(facts.not_checked))
+    return "\n".join(lines) + "\n"
+
+
 def _dump(model: BaseModel | None) -> str:
     return "(unavailable)" if model is None else json.dumps(model.model_dump(), indent=2, ensure_ascii=False)
 
@@ -204,14 +228,19 @@ class Prompts:
         context_paths: list[str] | None = None,
         answer_key_text: str | None = None,
         inline_context: bool = False,
+        pipeline: str = "legacy",
     ) -> None:
         self.cfg = cfg
         self.mode = mode
+        self.pipeline = pipeline
         self.profile_block = _profile_block(cfg)
-        self.material = _material_block(mode, input_text, worry) + "\n" + context_block(
-            context_paths or [], cfg.project, inline=inline_context
-        )
+        self.material_only = _material_block(mode, input_text, worry)
+        self.material = self.material_only + "\n" + context_block(context_paths or [], cfg.project, inline=inline_context)
         self.answer_key_text = answer_key_text
+
+    @property
+    def legacy(self) -> bool:
+        return self.pipeline == "legacy"
 
     @property
     def judge_schema(self) -> type[BaseModel]:
@@ -224,8 +253,31 @@ class Prompts:
     def _sys(self, role: Role, *, panel: bool) -> list[dict[str, Any]]:
         return _system_blocks(self.cfg, role, self.profile_block, panel=panel)
 
-    def shared_user(self, structure: StructureAnalysis | None) -> str:
-        return self.material + "\n" + _structure_block(structure)
+    def shared_user(self, structure: StructureAnalysis | None, facts: FactsSheet | None = None) -> str:
+        """What every reviewer reads. Legacy: material, file list, Coach's map.
+        Full: material and the facts sheet, no file access."""
+        if self.legacy:
+            return self.material + "\n" + _structure_block(structure)
+        return self.material_only + "\n" + facts_block(facts)
+
+    def evidence(self) -> tuple[list[dict[str, Any]], str]:
+        role = self.cfg.mechanism("evidence")
+        user = (
+            self.material
+            + "\n# Task\nThis is the EVIDENCE PASS. Read the project files and produce the facts sheet described in your "
+            "role. Do not review or judge the material; the reviewers after you will, using only your facts sheet."
+        )
+        return self._sys(role, panel=False), user
+
+    def quick(self) -> tuple[list[dict[str, Any]], str]:
+        role = self.cfg.mechanism("quick_reviewer")
+        user = (
+            self.material
+            + "\n# Task\nThis is a QUICK REVIEW. Read the project files your points depend on, review from each angle "
+            "in your role, argue against yourself, then write the review following the output schema. Rule 4 of the "
+            "protocol does not apply to you: you are the only reviewer and you cover every angle."
+        )
+        return self._sys(role, panel=False), user
 
     def coach_pre(self) -> tuple[list[dict[str, Any]], str]:
         role = self.cfg.mechanism("coach")
@@ -236,21 +288,22 @@ class Prompts:
         )
         return self._sys(role, panel=False), user
 
-    def advocate(self, structure: StructureAnalysis | None) -> tuple[list[dict[str, Any]], str]:
+    def advocate(self, structure: StructureAnalysis | None, facts: FactsSheet | None = None) -> tuple[list[dict[str, Any]], str]:
         role = self.cfg.mechanism("advocate")
-        return self._sys(role, panel=False), self.shared_user(structure) + "\n# Task\nBuild the strongest honest case for this material."
+        return self._sys(role, panel=False), self.shared_user(structure, facts) + "\n# Task\nBuild the strongest honest case for this material."
 
-    def challenger(self, structure: StructureAnalysis | None) -> tuple[list[dict[str, Any]], str]:
+    def challenger(self, structure: StructureAnalysis | None, facts: FactsSheet | None = None) -> tuple[list[dict[str, Any]], str]:
         role = self.cfg.mechanism("challenger")
-        return self._sys(role, panel=False), self.shared_user(structure) + "\n# Task\nFind the holes, ranked by damage if raised live."
+        return self._sys(role, panel=False), self.shared_user(structure, facts) + "\n# Task\nFind the holes, ranked by damage if raised live."
 
-    def panelist(self, role: Role, structure: StructureAnalysis | None) -> tuple[list[dict[str, Any]], str]:
-        return self._sys(role, panel=True), self.shared_user(structure) + f"\n# Task\nRespond as {role.name}, following the output schema."
+    def panelist(self, role: Role, structure: StructureAnalysis | None, facts: FactsSheet | None = None) -> tuple[list[dict[str, Any]], str]:
+        return self._sys(role, panel=True), self.shared_user(structure, facts) + f"\n# Task\nRespond as {role.name}, following the output schema."
 
     def judge(self, session: Session, panel_roles: list[Role]) -> tuple[list[dict[str, Any]], str]:
         role = self.cfg.mechanism("judge")
-        parts = [self.shared_user(session.structure), f"# Judge focus for this mode\n{self.mode.judge_focus}\n"]
-        parts.append("# Advocate\n" + _dump(session.advocate))
+        parts = [self.shared_user(session.structure, session.facts), f"# Judge focus for this mode\n{self.mode.judge_focus}\n"]
+        if self.legacy or session.advocate is not None:
+            parts.append("# Advocate\n" + _dump(session.advocate))
         parts.append("# Challenger\n" + _dump(session.challenger))
         parts.append("# Panel (independent responses)")
         by_id = {r.role_id: r for r in session.panel}
@@ -270,7 +323,7 @@ class Prompts:
     def coach_post(self, session: Session) -> tuple[list[dict[str, Any]], str]:
         role = self.cfg.mechanism("coach")
         user = (
-            self.shared_user(session.structure)
+            self.shared_user(session.structure, session.facts)
             + "\n# Judge's brief\n"
             + _dump(session.judge)
             + "\n\n# Task\nThis is the POST-PASS. Propose the restructured storyline described in your role, "
@@ -289,8 +342,11 @@ def new_session(
     mock: bool = False,
     context_paths: list[str] | None = None,
     answer_key: str | None = None,
+    pipeline: str = "legacy",
+    storyline: bool = False,
 ) -> tuple[Session, list[Role]]:
-    panel_ids = list(panel_ids) if panel_ids else list(mode.panel)
+    default = mode.full_panel if pipeline == "full" else mode.panel
+    panel_ids = list(panel_ids) if panel_ids else ([] if pipeline == "quick" else list(default))
     panel_roles = [cfg.panelist(rid) for rid in panel_ids]
     now = datetime.now()
     session = Session(
@@ -305,6 +361,8 @@ def new_session(
         output_language=cfg.output_language,
         context_paths=list(context_paths or []),
         answer_key=answer_key,
+        pipeline=pipeline,  # type: ignore[arg-type]
+        storyline_requested=storyline,
     )
     return session, panel_roles
 
@@ -318,7 +376,7 @@ def prompts_for(cfg: Config, session: Session, *, inline_context: bool) -> Promp
             kp = cfg.project / kp
         key_text = read_answer_key(kp)
     return Prompts(cfg, mode, session.input_text, session.worry, context_paths=session.context_paths,
-                   answer_key_text=key_text, inline_context=inline_context)
+                   answer_key_text=key_text, inline_context=inline_context, pipeline=session.pipeline)
 
 
 # --------------------------------------------------------------------------- #

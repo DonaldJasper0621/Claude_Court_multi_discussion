@@ -62,10 +62,67 @@
   <div><span class="badge verdict-{{ s.judge.verdict }}">{{ s.judge.verdict | replace("_", " ") }}</span></div>
   <p class="headline">{{ s.judge.headline }}</p>
   {% if s.judge.decision %}<p><strong>Decision:</strong> {{ s.judge.decision }}</p>{% endif %}
+  {% elif s.quick %}
+  <div><span class="badge verdict-{{ s.quick.verdict }}">{{ s.quick.verdict | replace("_", " ") }}</span> <span class="small muted">quick review</span></div>
+  <p class="headline">{{ s.quick.headline }}</p>
   {% elif s.errors.judge %}
   <p class="err">Judge failed: {{ s.errors.judge }}</p>
+  {% elif s.errors.review %}
+  <p class="err">Review failed: {{ s.errors.review }}</p>
   {% endif %}
 </header>
+
+{# ------------------------------------------------------------------ Quick review #}
+{% if s.quick %}
+{% set angle_names = {"data_method": "Data and method", "logic_decision": "Logic and decision", "business_economics": "Business and economics", "risk_compliance": "Risk and compliance"} %}
+<h2>Quick review</h2>
+<div class="two">
+  <div class="card">
+    <h3>Must fix</h3>
+    {% if s.quick.must_fix %}
+    <ol>{% for item in s.quick.must_fix %}<li>{{ item }}</li>{% endfor %}</ol>
+    {% else %}<p class="muted">Nothing that changes the conclusion.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>The case for the draft as written</h3>
+    <p>{{ s.quick.defense.strongest_case_for_the_draft }}</p>
+    {% if s.quick.defense.dropped %}
+    <p><strong>Points checked and dropped</strong></p>
+    <ul>{% for d in s.quick.defense.dropped %}<li>{{ d.point }} <span class="where">({{ d.why_dropped }})</span></li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+</div>
+<div class="grid">
+  {% for a in s.quick.angles %}
+  <div class="card">
+    <h3>{{ angle_names.get(a.angle, a.angle) }}</h3>
+    {% if a.points %}
+    <ul>{% for pt in a.points %}
+      <li><span class="sev sev-{{ pt.severity }}">{{ pt.severity }}</span> · <span class="small muted">{{ pt.kind | replace("_", " ") }}{% if pt.changes_conclusion %} · changes the conclusion{% endif %}</span><br>
+        {{ pt.point }}
+        {% for c in pt.evidence %}<br><span class="where">{{ c.file }} {{ c.location }}: {{ c.shows }}</span>{% endfor %}
+        <br><span class="small"><strong>Close it:</strong> {{ pt.what_would_close_it }}</span></li>
+    {% endfor %}</ul>
+    {% else %}<p class="muted">Sound from this angle.</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+<p class="small muted">Risk and compliance angle: {{ "included" if s.quick.risk_angle_applies else "not included" }}. {{ s.quick.risk_angle_reason }}</p>
+<div class="card">
+  <h3>Questions you will be asked</h3>
+  {% for q in s.quick.likely_questions %}
+  <div class="q">
+    <div class="ask">“{{ q.question }}”</div>
+    <div class="small muted">{{ q.asked_by }} · {{ q.why_they_ask }}</div>
+    <div style="margin-top:6px"><strong>Say:</strong> {{ q.suggested_answer }}</div>
+  </div>
+  {% endfor %}
+</div>
+<div class="two">
+  <div class="card"><h3>Checked in your files</h3><ul>{% for x in s.quick.checked %}<li>{{ x }}</li>{% endfor %}</ul></div>
+  <div class="card"><h3>Not checked</h3>{% if s.quick.not_checked %}<ul>{% for x in s.quick.not_checked %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p class="muted">Nothing noted.</p>{% endif %}</div>
+</div>
+{% endif %}
 
 {# ------------------------------------------------------------------ Judge #}
 {% if s.judge %}
@@ -181,8 +238,10 @@
 {% endif %}
 
 {# ------------------------------------------------------------------ Advocate / Challenger #}
-<h2>Advocate vs Challenger</h2>
+{% if s.pipeline != "quick" %}
+<h2>{{ "Advocate vs Challenger" if s.pipeline == "legacy" else "Challenger" }}</h2>
 <div class="two">
+  {% if s.pipeline == "legacy" %}
   <div class="card">
     <h3>Advocate</h3>
     {% if s.advocate %}
@@ -198,6 +257,7 @@
     </details>
     {% else %}<p class="err">Failed: {{ s.errors.advocate }}</p>{% endif %}
   </div>
+  {% endif %}
   <div class="card">
     <h3>Challenger</h3>
     {% if s.challenger %}
@@ -232,6 +292,23 @@
   </div>
   {% endfor %}
 </div>
+{% endif %}
+
+{# ------------------------------------------------------------------ Facts sheet #}
+{% if s.facts %}
+<h2>Facts sheet · evidence pass ({{ s.facts.facts | length }} facts)</h2>
+<div class="card">
+  <p class="small muted">The only agent that read your files. Every reviewer above worked from this. Customer impact: {{ "yes" if s.facts.customer_impact else "no" }}. {{ s.facts.customer_impact_note }}</p>
+  <ul>{% for f in s.facts.facts %}
+    <li><strong>{{ f.id }}</strong> <span class="sev sev-{{ 'high' if f.status == 'contradicted' else ('medium' if f.status in ['partly_supported', 'unverifiable'] else 'low') }}">{{ f.status | replace("_", " ") }}</span>
+      {% if f.claim %}<em>{{ f.claim }}</em> — {% endif %}{{ f.finding }}
+      {% for c in f.sources %}<br><span class="where">{{ c.file }} {{ c.location }}</span>{% endfor %}</li>
+  {% endfor %}</ul>
+  {% if s.facts.not_checked %}<p><strong>Not checked</strong></p><ul>{% for x in s.facts.not_checked %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% elif s.errors.evidence %}
+<h2>Facts sheet</h2><p class="err">Evidence pass failed: {{ s.errors.evidence }}</p>
+{% endif %}
 
 {# ------------------------------------------------------------------ Structure #}
 {% if s.structure %}
