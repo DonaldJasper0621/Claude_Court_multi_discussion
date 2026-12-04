@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "== Current phase"
-grep -m1 -B0 -A0 'NOW' docs/PLAN.md || echo "(no phase marked NOW in docs/PLAN.md)"
+grep -m1 '^## .*NOW' docs/PLAN.md || echo "(no phase marked NOW in docs/PLAN.md)"
 
 latest=$(ls -1 docs/handoffs/*.md 2>/dev/null | sort | tail -n1 || true)
 if [ -n "${latest}" ]; then
