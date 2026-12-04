@@ -6,6 +6,17 @@ Challenger, panel → Judge → Coach), three runtimes (Claude Code skill with
 file access, Python CLI, claude.ai web app). `README.md` is the map;
 `docs/DESIGN.md` is the reasoning.
 
+## Start every session here
+
+```bash
+scripts/session_start.sh        # current phase, latest handoff, commits since
+```
+
+Then read `docs/PLAN.md`, the latest file in `docs/handoffs/`, and
+`docs/DECISIONS.md`. Before a session runs long, write a new handoff in
+`docs/handoffs/` (state, next exact steps, gotchas, open questions) and
+commit it. Do not rely on compaction to carry state.
+
 ## Layout
 
 ```
@@ -27,7 +38,7 @@ tests/                      pytest, mock backend, no network
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 21 tests
+pytest                                   # 24 tests
 python scripts/build_app.py              # rebuild app/dist/index.html, then republish to the artifact URL in README
 rehearse init <dir>                      # give a project its own .rehearsal/ and skills
 rehearse where                           # which config/project/sessions are in use
