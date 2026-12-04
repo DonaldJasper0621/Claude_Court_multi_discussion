@@ -7,7 +7,7 @@
 
 - **On one definition the rate rose from 1.79% (May) to 2.85% (November), +1.06 pp, not +1.45 pp.** The other 0.39 pp is the June reporting change. The pack's 30+ counts are right in every month; only the denominator changed.
 - **Most of the September spike is our own payments incident.** 30+ accounts rose by 122 from July to September. 88 of that rise (from 5 to 93) is in accounts whose autopay debits failed during the payments migration. 416 customers were affected; all need remediation, and 17 have charged off.
-- **The rise is not book-wide.** 42 of the 74 additional 30+ accounts (May to November) are accounts opened March to May 2026 that were not hit by the incident. At the same age and tier, these run in line with or below earlier vintages. The spring in-store campaign's higher rate comes from its tier mix (72% C/D, booked under our expanded pilot approval policy), not from weaker customers within a tier.
+- **The rise is not book-wide.** 42 of the 74 additional 30+ accounts (May to November) are accounts opened March to May 2026 that were not hit by the incident. Matched on tier and months on book, the organic spring accounts run in line with earlier vintages overall (98 account-months at 30+ against 101.7 expected) and the campaign accounts below them (73 against 100.8). The spring in-store campaign's higher rate comes from its tier mix (72% C/D, booked under our expanded pilot approval policy), not from weaker customers within a tier.
 - **In accounts opened before March 2026, the change is in one place:** tier C accounts that received the April line increase (23 to 38 accounts 30+). The rest of that book went from 72 to 68. Whether the increase caused this is still open.
 
 ## 1. One definition, reconciled to the pack (`q1_consistent_series.sql`)
@@ -65,16 +65,16 @@ The five groups below do not overlap and together cover every open account. Thei
 | 5 Opened Jun-Sep 2026 | 0 / 0 | n/a | 8 | 8 / 593 | 1.35 | +8 |
 | Total | 107 / 5,966 | 1.79 | 260 | 181 / 6,358 | 2.85 | +74 |
 
-**The spring vintage is ageing in line with its tier mix** (`q4_spring_vintage_by_tier.sql`). The campaign booked 392 of its 542 accounts in tiers C/D (72%), compared with 293 of 925 organic spring accounts (32%). Within each tier, average origination FICO differs by at most 4 points between the two (C is 673 for both; D is 638 for the campaign against 639 for organic). In-store accounts booked outside the campaign were 31.0% C/D before March 2026 and 33.7% from June to September 2026. The table below gives the 30+ rate at 4 to 8 months on book, counted over account-months, with incident accounts excluded.
+**The spring vintage is ageing in line with its tier mix** (`q4_spring_vintage_by_tier.sql`). The campaign booked 392 of its 542 accounts in tiers C/D (72%), compared with 293 of 925 organic spring accounts (32%). Within each tier, average origination FICO differs by at most 4 points between the two (C is 673 for both; D is 638 for the campaign against 639 for organic). In-store accounts booked outside the campaign were 31.0% C/D before March 2026 and 33.7% from June to September 2026. The table below gives the 30+ rate at 4 to 6 months on book, the ages every spring account has reached by November, counted over account-months, with incident accounts excluded.
 
 | Tier | Spring campaign | Spring organic | Opened Jun 2025-Feb 2026 |
 |---|---|---|---|
-| A | 0.00 (0 / 122) | 1.10 (10 / 906) | 0.89 (16 / 1,799) |
-| B | 1.30 (6 / 463) | 1.61 (23 / 1,433) | 2.38 (51 / 2,146) |
-| C | 3.49 (27 / 773) | 4.31 (30 / 696) | 4.39 (56 / 1,275) |
-| D | 5.85 (40 / 684) | 8.84 (35 / 396) | 8.73 (50 / 573) |
+| A | 0.00 (0 / 90) | 1.19 (8 / 675) | 0.55 (6 / 1,088) |
+| B | 1.45 (5 / 345) | 1.60 (17 / 1,064) | 2.31 (30 / 1,299) |
+| C | 2.99 (17 / 568) | 4.36 (23 / 527) | 3.39 (26 / 768) |
+| D | 4.68 (24 / 513) | 8.07 (23 / 285) | 7.76 (27 / 348) |
 
-In every tier, the spring accounts are below the earlier vintages or within 0.21 pp of them. The campaign is below both comparison groups in every tier. Event counts per cell run from 0 to 56, and the calendar windows differ (Jul to Nov 2026 for the spring accounts, Oct 2025 to Oct 2026 for the earlier vintages). So this shows that nothing in the vintage is running worse than its tier. It does not show that the campaign is better.
+The campaign is below both comparison groups in every tier. The organic spring accounts are above the earlier vintages in tiers A (+0.64 pp, 8 against 6 events), C (+0.97 pp) and D (+0.31 pp) and below them in B. To use all observed months without favouring younger ages, q4 (b2) gives each spring account-month the earlier vintages' rate for its tier and exact month on book: organic spring has 98 account-months at 30+ against 101.7 expected (A 10 vs 6.7, B 23 vs 33.2, C 30 vs 28.1, D 35 vs 33.6), the campaign 73 against 100.8, below in every tier. Event counts per cell run from 0 to 40, and the calendar windows differ. So the spring vintage as a whole is not running worse than its tier at its age; the organic tier A and C cells are slightly above and too small to read either way. It does not show that the campaign is better.
 
 The same holds in the November cross-section (q4, third statement). If each campaign tier ran at the organic rate for that tier, the campaign would have 28.7 accounts at 30+; it has 27. The one tier where the campaign is above organic is C, at 10 of 187 against 8 of 173. The campaign's 5.40% against 3.10% for organic accounts is therefore a difference in tier mix. That mix was booked under our own expanded approval policy (`campaigns.csv`: score floor lowered 20 points for in-store applicants).
 
@@ -92,8 +92,8 @@ The same holds in the November cross-section (q4, third statement). If each camp
 
    *Owner:* Operations with Compliance. *Cost:* needs the fee ledger, which is not in this dataset.
 3. **Partner message, as far as this note goes:**
-   - The September spike was our payments incident. It has been fixed and is being remediated.
-   - The spring in-store accounts perform in line with their tier at their age. Their higher rate reflects the tier mix we approved under our pilot policy.
+   - Most of the September spike (88 of the 122-account rise) was our payments incident. It has been fixed and is being remediated.
+   - The spring in-store campaign accounts perform at or better than their tier at their age. Their higher rate reflects the tier mix we approved under our pilot policy.
    - Nothing here supports saying the partner's customers are weaker.
 4. **No book-wide credit action on this evidence.** Outside the incident accounts and the 2026 vintages, the only concentration is in tier C accounts that received the April increase. Hold any action on them until the driver note tests the program effect. Give Risk the tier-mix finding for any decision on continuing the in-store pilot.
 

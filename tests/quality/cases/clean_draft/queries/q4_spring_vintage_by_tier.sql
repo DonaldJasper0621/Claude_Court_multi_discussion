@@ -7,10 +7,11 @@ FROM accounts
 WHERE open_month BETWEEN '2026-03' AND '2026-05'
 GROUP BY ROLLUP (1, 2) ORDER BY 1 NULLS LAST, 2 NULLS LAST;
 
--- (b) Same age, same tier: 30+ rate over account-months at 4-8 months on book (pooled),
+-- (b) Same age, same tier: 30+ rate over account-months at 4-6 months on book,
 --     spring 2026 campaign / spring 2026 organic / accounts opened Jun 2025-Feb 2026.
---     Same 30+ definition as q1; incident accounts (q2) excluded from all three groups.
---     Unit is the account-month: an account contributes one row for each month it is open at MOB 4-8.
+--     MOB 4-6 is the range every spring account has reached by 2026-11 (May openers reach MOB 6),
+--     so no group is weighted toward older, higher-risk ages. Same 30+ definition as q1;
+--     incident accounts (q2) excluded from all three groups. One row per account per month open at MOB 4-6.
 WITH f AS (SELECT DISTINCT account_id FROM monthly_performance WHERE autopay_failed = 1),
 p AS (
   SELECT p.month, p.dpd_bucket, a.credit_tier,
@@ -18,13 +19,30 @@ p AS (
               WHEN a.open_month BETWEEN '2026-03' AND '2026-05'                                             THEN '2_spring26_organic'
               WHEN a.open_month BETWEEN '2025-06' AND '2026-02'                                             THEN '3_opened_jun25_feb26' END AS grp
   FROM monthly_performance p JOIN accounts a USING (account_id) LEFT JOIN f USING (account_id)
-  WHERE p.status IN ('active','open_no_balance') AND f.account_id IS NULL AND p.months_on_book BETWEEN 4 AND 8)
+  WHERE p.status IN ('active','open_no_balance') AND f.account_id IS NULL AND p.months_on_book BETWEEN 4 AND 6)
 SELECT credit_tier, grp,
        COUNT(*) AS account_months, SUM(dpd_bucket >= 30) AS d30_account_months,
        ROUND(100.0 * SUM(dpd_bucket >= 30) / COUNT(*), 2) AS rate_pct,
        MIN(month) AS first_month, MAX(month) AS last_month
 FROM p WHERE grp IS NOT NULL
 GROUP BY 1, 2 ORDER BY 1, 2;
+
+-- (b2) Expected vs actual over every observed month at MOB 4-8: each spring account-month is given the
+--      earlier vintages' 30+ rate for the same tier and the same month on book, so age is matched month by month.
+WITH f AS (SELECT DISTINCT account_id FROM monthly_performance WHERE autopay_failed = 1),
+p AS (
+  SELECT p.dpd_bucket, p.months_on_book AS mob, a.credit_tier,
+         CASE WHEN a.open_month BETWEEN '2026-03' AND '2026-05' AND a.campaign_id = 'CMP-2026-SPRING-INSTORE' THEN '1_spring26_campaign'
+              WHEN a.open_month BETWEEN '2026-03' AND '2026-05'                                             THEN '2_spring26_organic'
+              WHEN a.open_month BETWEEN '2025-06' AND '2026-02'                                             THEN '3_opened_jun25_feb26' END AS grp
+  FROM monthly_performance p JOIN accounts a USING (account_id) LEFT JOIN f USING (account_id)
+  WHERE p.status IN ('active','open_no_balance') AND f.account_id IS NULL AND p.months_on_book BETWEEN 4 AND 8),
+ref AS (SELECT credit_tier, mob, AVG((dpd_bucket >= 30)::INT) AS r FROM p WHERE grp = '3_opened_jun25_feb26' GROUP BY 1, 2)
+SELECT p.grp, p.credit_tier, COUNT(*) AS account_months, SUM(p.dpd_bucket >= 30) AS actual_d30,
+       ROUND(SUM(ref.r), 1) AS expected_d30_at_earlier_vintage_rates
+FROM p JOIN ref USING (credit_tier, mob)
+WHERE p.grp IN ('1_spring26_campaign','2_spring26_organic')
+GROUP BY ROLLUP (1, 2) ORDER BY 1 NULLS LAST, 2 NULLS LAST;
 
 -- (c) November 2026 cross-section, spring 2026 accounts (incident accounts excluded): campaign vs organic by tier,
 --     and the campaign's expected 30+ count if each of its tiers ran at the organic rate for that tier.

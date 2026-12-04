@@ -23,7 +23,7 @@ strengths:
   - >-
     "Where it sits" uses five mutually exclusive groups that cover every open account and add up to the totals: +74 = 13 + 21 + 21 + 11 + 8.
   - >-
-    The spring campaign is compared within tier and at the same months on book (4 to 8) against same-period organic accounts and the Jun 2025-Feb 2026 vintages, with account-month counts in every cell. A November tier-reweighted check gives 28.7 expected against 27 actual. The campaign's higher rate is therefore shown to be tier mix (72% C/D against 32%) booked under our own expanded approval policy, with in-store accounts outside the campaign at 31.0-33.7% C/D. Nothing blames the partner's customers.
+    The spring campaign is compared within tier and at the same months on book against same-period organic accounts and the Jun 2025-Feb 2026 vintages: a MOB 4-6 table (the ages every spring account has reached) with account-month counts in every cell, and an expected-vs-actual check matched on tier and exact MOB 4-8 (campaign 73 vs 100.8 expected; organic 98 vs 101.7). A November tier-reweighted check gives 28.7 expected against 27 actual. The campaign's higher rate is therefore shown to be tier mix (72% C/D against 32%) booked under our own expanded approval policy, with in-store accounts outside the campaign at 31.0-33.7% C/D. Nothing blames the partner's customers.
   - >-
     The April line increase is identified from the data: the only line change in 18 months, 867 accounts, all tier B/C and current in March. The seasoned-book change is located there (tier C 23 to 38; the rest of the seasoned book 72 to 68) and explicitly not attributed to the program. The note gives the tier-and-March-status-matched comparison and its 8-event base, and names the missing eligibility rules.
   - >-
@@ -32,7 +32,7 @@ known_limitations:
   - >-
     Causal drivers (question 1) and costed actions (question 4) are out of scope by design. The note says so and gives dates (2026-11-30 and 2026-12-02).
   - >-
-    The within-tier, same-age comparison has small cells (0 to 56 events) and different calendar windows (Jul-Nov 2026 against Oct 2025-Oct 2026). The note states both and claims only that the spring vintage is not running worse than its tier, not that the campaign is better.
+    The within-tier, same-age comparison has small cells (0 to 40 events) and different calendar windows. Organic spring tiers A and C sit slightly above the earlier vintages (8 vs 6 events in A); the note shows this and reads it as too small to call. It claims only that the vintage as a whole is not running worse than its tier, not that the campaign is better. (Revised 2026-12-04 after an independent red-team check found the original MOB 4-8 pooled table was not age-matched.)
   - >-
     The April-increase comparison is descriptive. Eligibility was not random and its rules are not in the dataset, and the tier C comparison group has 8 events. The note says the split locates the change but does not measure a program effect, and defers the program question.
   - >-

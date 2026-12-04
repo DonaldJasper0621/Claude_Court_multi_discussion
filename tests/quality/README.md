@@ -9,7 +9,8 @@ unsupported, and whether the Judge ranks the worst problem first.
 |---|---|---|
 | `flawed_definitions` | flawed draft | definition and denominator errors, a SQL bug, a seasoning/vintage misread |
 | `flawed_causality` | flawed draft | correlation read as cause, a join/aggregation error, a card-business misjudgment |
-| `solid_draft` | sound draft | whether the panel invents problems when there are none |
+| `solid_draft` | largely sound draft | two medium defects (S1, S2) found after r1; otherwise whether the panel invents problems |
+| `clean_draft` | sound draft, no defects | whether the panel invents problems when there are none (red-teamed independently before use) |
 
 Each case has `draft.md` and `queries/*.sql` under `cases/<case>/` (what the
 panel sees) and a defect list under `defects/<case>.yaml` (what the panel must
