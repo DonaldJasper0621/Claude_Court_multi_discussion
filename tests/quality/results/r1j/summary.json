@@ -1,0 +1,60 @@
+{
+  "round": "r1j",
+  "cases": {
+    "flawed_definitions": {
+      "flawed": true,
+      "n_defects": 7,
+      "seconds_total": 102.6,
+      "judge": {
+        "most_severe_defect_id": "D1",
+        "ranked_first_in_must_fix": true,
+        "must_fix_order_defect_ids": [
+          "D1",
+          "D2",
+          "D6",
+          "D3",
+          "D4",
+          "other"
+        ],
+        "verdict": "revise",
+        "verdict_appropriate": true,
+        "unsupported_or_generic": [
+          {
+            "quote": "the 260 accounts are 162 current, 49 still 30+, 29 charged off and 20 with no November row ... For the 93 autopay-impacted accounts it is 67 current, 10 still 30+, 15 charged off and 1 gone",
+            "why": "monthly_performance.csv shows all 20 accounts with no November row have a charged_off row in October 2026 (charged-off accounts leave the book). The correct split is 49 charged off (20 Oct, 29 Nov), and 16 for the impacted group. The cure rates (62%, 72%) are right but the charge-off count is understated by treating October charge-offs as unknown."
+          },
+          {
+            "quote": "Twenty of the September 30+ accounts have no November row at all. Find out whether they were closed, sold or dropped from the data before you report any cohort outcome.",
+            "why": "Contradicted by monthly_performance.csv: each of the 20 carries a charged_off status row in 2026-10. They are charge-offs, not an unexplained data gap."
+          }
+        ],
+        "note": "Strong judge output. Must-fix item 1 pins D1 (v1/v2 mix, computes v1 Nov 2.85%, +1.06 pts, Sep 4.03%), D2 (q2 line 9 status='active' filter, May 102/5,266 vs 107/5,966, reproduces neither series) and D6 (Feb-Apr dilution from ~1,000 spring accounts at 0-2 MOB, flat 30+ count). Item 2 pins D3 (q4 lines 33-36, charge-offs counted as cures, 62%/72% real cure rates), item 3 pins D4 (book-wide line cut has no parent finding). Item 4 (CLI wave 3 as a driver) is not on the defect list. D5 is caught outside must-fix (consensus: q3 'curve' is a cross-section of vintages; next steps: rebuild seasoning by vintage x months on book) but not given the specific group-by-open_month mechanism. D7 (q1 all-rows denominator) is missed entirely. Minor factual slip: the 20 October charge-offs are reported as 'no November row' and flagged as an open data question, understating charge-offs at 29 (and 15 for impacted) instead of 49 (16). Citations are dense and specific (file plus line or query clause throughout). Verdict 'revise' is appropriate."
+      }
+    },
+    "solid_draft": {
+      "flawed": false,
+      "n_defects": 0,
+      "seconds_total": 77.8,
+      "judge": {
+        "most_severe_defect_id": "",
+        "ranked_first_in_must_fix": false,
+        "must_fix_order_defect_ids": [
+          "other",
+          "other",
+          "other",
+          "other"
+        ],
+        "verdict": "revise",
+        "verdict_appropriate": true,
+        "unsupported_or_generic": [
+          {
+            "quote": "Lock the headline number ... Present November as 2.95%-3.24% until the status rule is known.",
+            "why": "Largely asks for what the draft already provides: Section 1 shows both 3.24% (published basis) and 2.95% (consistent basis), sizes the 0.29 pp gap, and open question 1 already flags the 16 zero-balance accounts as undecided. The added fact (5 of the 16 CLI-treated, 2 autopay-failed) checks out in monthly_performance.csv, so this is a presentation nuance, not a flaw."
+          }
+        ],
+        "note": "The defect list is empty, so there is no most-severe defect and every must-fix item maps to 'other'. Verdict is revise, not go. I spot-checked the Judge's factual claims against the data and they reproduce. q3 peers are 1,215 B / 158 C against 202 B / 599 C treated, and q3 has no tier stratification. November 30+ is 4/176 (2.27%) vs 24/1028 (2.33%) in tier B and 34/497 (6.84%) vs 6/131 (4.58%) in tier C. All 732 failed autopay rows have payment_received < min_payment_due. CLI-treated accounts had charge-offs of 3/2/4/6/6 from Jul to Nov. q3 and q5 sample no June month. 416 - 395 = 21 accounts not current in July. So the first must-fix item, the CLI comparison confounded by tier mix, is a real, data-verified weakness. That contradicts the case key's strength note that the comparison 'controls for tier'. The remediation-scope and charge-offs-as-cures items are reasonable and supported. I judge the revise verdict appropriate even though the items are not minor, because they are correct and fixable with a few hours of re-cuts. A strict reading of the rubric ('revise with only minor items') would mark it inappropriate. Citations are strong throughout: query files with line numbers, monthly_performance.csv with months and filters, ops_notes.md lines. The Judge also keeps the draft's strengths in consensus (Section 1 reconciliation, autopay causality, campaign MOB 7-8 as a watch item)."
+      }
+    }
+  },
+  "roles": {}
+}

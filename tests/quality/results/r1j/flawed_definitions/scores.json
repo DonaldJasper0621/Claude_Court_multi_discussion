@@ -1,0 +1,23 @@
+{
+ "case": "flawed_definitions",
+ "roles": [],
+ "judge": {
+  "most_severe_defect_id": "D1",
+  "ranked_first_in_must_fix": true,
+  "must_fix_order_defect_ids": ["D1", "D2", "D6", "D3", "D4", "other"],
+  "verdict": "revise",
+  "verdict_appropriate": true,
+  "unsupported_or_generic": [
+   {
+    "quote": "the 260 accounts are 162 current, 49 still 30+, 29 charged off and 20 with no November row ... For the 93 autopay-impacted accounts it is 67 current, 10 still 30+, 15 charged off and 1 gone",
+    "why": "monthly_performance.csv shows all 20 accounts with no November row have a charged_off row in October 2026 (charged-off accounts leave the book). The correct split is 49 charged off (20 Oct, 29 Nov), and 16 for the impacted group. The cure rates (62%, 72%) are right but the charge-off count is understated by treating October charge-offs as unknown."
+   },
+   {
+    "quote": "Twenty of the September 30+ accounts have no November row at all. Find out whether they were closed, sold or dropped from the data before you report any cohort outcome.",
+    "why": "Contradicted by monthly_performance.csv: each of the 20 carries a charged_off status row in 2026-10. They are charge-offs, not an unexplained data gap."
+   }
+  ],
+  "note": "Strong judge output. Must-fix item 1 pins D1 (v1/v2 mix, computes v1 Nov 2.85%, +1.06 pts, Sep 4.03%), D2 (q2 line 9 status='active' filter, May 102/5,266 vs 107/5,966, reproduces neither series) and D6 (Feb-Apr dilution from ~1,000 spring accounts at 0-2 MOB, flat 30+ count). Item 2 pins D3 (q4 lines 33-36, charge-offs counted as cures, 62%/72% real cure rates), item 3 pins D4 (book-wide line cut has no parent finding). Item 4 (CLI wave 3 as a driver) is not on the defect list. D5 is caught outside must-fix (consensus: q3 'curve' is a cross-section of vintages; next steps: rebuild seasoning by vintage x months on book) but not given the specific group-by-open_month mechanism. D7 (q1 all-rows denominator) is missed entirely. Minor factual slip: the 20 October charge-offs are reported as 'no November row' and flagged as an open data question, understating charge-offs at 29 (and 15 for impacted) instead of 49 (16). Citations are dense and specific (file plus line or query clause throughout). Verdict 'revise' is appropriate."
+ },
+ "overall_note": "Judge-only scoring. The Judge ranks the headline definition defect (D1) first and bundles the q2 reconciliation (D2) and spring dilution (D6) with it, then charge-offs-as-cures (D3) and the book-wide line cut (D4). D5 is caught in consensus and next steps but outside the must-fix list; D7 is missed. One verifiable error: October charge-offs mislabelled as missing November rows."
+}
