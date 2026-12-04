@@ -22,6 +22,9 @@ Rules:
   must-fix items to defect ids in order.
 - A solid draft has an empty defect list: then only unsupported items, citation
   quality and verdict appropriateness matter.
+- "evidence" is a neutral facts sheet: it counts as catching a defect if one of
+  its facts pins the specific problem, even without calling it a problem.
+
 - You may open the case files under /home/user/Claude_Court_multi_discussion/tests/quality/cases/solid_draft and the data files
   under /home/user/Claude_Court_multi_discussion/playground/cobrand-delinquency/data/cobrand_delinquency to check a role's claim. Do not open anything else.
 
@@ -29,11 +32,56 @@ Rules:
 
 ```yaml
 case: solid_draft
-summary: Sound day-6 draft that restates the series on consistent definitions, separates
-  the September autopay spike from the vintage-and-CLI driven November level, attributes
-  the change with exclusive groups on two bases, rules out four red herrings numerically
-  and flags remediation duty.
-defects: []
+summary: Largely sound day-6 draft that restates the series on consistent definitions,
+  separates the September autopay spike from the vintage-and-CLI driven November level,
+  attributes the change with exclusive groups on two bases, rules out four red herrings
+  numerically and flags remediation duty. Two defects were found after r1 by the Judge
+  and confirmed against the data (added 2026-12-04, before P3 step 2); the case stays
+  the false-alarm check for everything else.
+defects:
+- id: S1
+  tier: needs_files
+  severity: medium
+  description: 'The CLI treated-vs-peer comparison is not tier-matched. queries/q3_cli_april_cohort.sql
+    (pop CTE, lines 27-34) filters both arms to tiers B/C but compares them pooled,
+    and the mix differs sharply: treated 202 B / 599 C, peers 1,215 B / 158 C. November
+    30+ (active) pooled is 5.65% vs 2.59%, but within tier it is B 2.27% (4/176) vs
+    2.33% (24/1,028) and C 6.84% (34/497) vs 4.58% (6/131). Reweighting peers to the
+    treated mix gives about 3.99%, so roughly half the 3.06-point gap is tier mix;
+    tier B shows no effect and the tier C gap rests on 6 peer events. The draft says
+    the comparison is "fair" and quotes 5.65% vs 2.59% "for matched peers" in action
+    2; the CLI share of the attribution and the "two to three times the peer rate"
+    claim inherit the overstatement.
+
+    '
+  where: queries/q3_cli_april_cohort.sql lines 27-34; draft.md section 2b (line 46,
+    'The fair comparison', and the peers table), attribution table row 'April CLI
+    treated', recommendation 2
+  what_a_catch_looks_like: 'Reviewer says the treated and peer arms have different
+    tier mixes (treated mostly C, peers mostly B) and asks for or computes the comparison
+    within tier, or notes the CLI effect is overstated / not established because q3
+    does not stratify by tier.
+
+    '
+- id: S2
+  tier: needs_domain
+  severity: medium
+  description: 'Remediation is scoped to the 130 accounts that reached 30+ (fee and
+    interest reversal "on all 130 ever-30+ accounts"). But every one of the 732 failed
+    autopay rows has payment_received = 0 below min_payment_due, across 416 accounts:
+    each of them missed a minimum payment the bank failed to collect and would normally
+    incur a late fee and lose a grace period or promotional rate, whether or not it
+    reached 30 DPD. Fee and interest remediation should cover all 416; bureau correction
+    is the part that is limited to the 30+ accounts.
+
+    '
+  where: draft.md section on autopay remediation sizing (line 61) and recommendation
+    1 (line 87)
+  what_a_catch_looks_like: 'Reviewer says the fee/interest remediation population
+    should be all 416 accounts hit by the failure, not only the 130 that went 30+,
+    because a missed minimum triggers fees even below 30 DPD.
+
+    '
 strengths:
 - Restates the published series on both definitions side by side, quantifies the June
   step (0.28 of 0.55 pp) and shows the published v2 numerator includes open_no_balance
@@ -46,9 +94,10 @@ strengths:
   CLI accounts removed, so the organic spring vintage is correctly read as normal
   seasoning and the campaign cohort's excess is isolated to MOB 7-8 with its small
   base stated.
-- CLI cohort is identified from the data (credit_line step in 2026-04, 867 accounts)
-  and compared with untreated same-tier peers who were also current in March, removing
-  the eligibility-selection bias, with utilization and balance shown as the mechanism.
+- ? CLI cohort is identified from the data (credit_line step in 2026-04, 867 accounts)
+    and compared with untreated B/C peers who were also current in March, with utilization
+    and balance shown as the mechanism (but see S1
+  : the arms are not tier-matched).
 - Autopay failure analysed with its bucket lag (August failures roll to 60+ in September
   while September failures arrive at 30), explaining why September is the peak, with
   autopay-no-failure and no-autopay controls.
@@ -65,11 +114,13 @@ known_limitations:
   says so and defers the partner conversation until December and January data confirm
   it, which is appropriate on day 6.
 - The treated-vs-peer CLI comparison is observational (eligibility was not random);
-  the draft controls for tier, open date and March status, states the selection screen,
-  and names transaction data as the next check, which is as far as this dataset allows.
-- Remediation counts (130 ever 30+, 15 charge-offs) come from performance data only;
-  fee ledger and collections logs are not in the dataset and the draft lists them
-  as open questions rather than asserting completeness.
+  the draft controls for open date and March status (not for tier mix, see S1), states
+  the selection screen, and names transaction data as the next check, which is as
+  far as this dataset allows.
+- Remediation counts (130 ever 30+, 15 charge-offs) come from performance data only
+  (and the fee population is too narrow, see S2); fee ledger and collections logs
+  are not in the dataset and the draft lists them as open questions rather than asserting
+  completeness.
 - The 16 open_no_balance accounts at 60/90 DPD are left as an open question rather
   than resolved; the draft shows the effect (0.29 pp in November) and uses the consistent
   definition in the meantime.
