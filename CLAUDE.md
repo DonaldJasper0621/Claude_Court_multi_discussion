@@ -61,5 +61,10 @@ rehearse stage init -m preread -i docs/x.md -c analysis/ --pipeline full   # ful
   chat, commits or files. The practice project's own `CLAUDE.md` repeats this.
 - Never commit any `sessions/` directory. No real customer data, real figures
   or internal documents anywhere in this repo; synthetic data is fine.
+- Merging: the owner authorizes Claude to squash-merge a pull request Claude
+  opened into `main` once `pytest` passes on the branch, then fast-forward
+  its working branch to the new `main`. Never force-push `main`, never merge a
+  pull request someone else opened, never merge with failing tests. If a
+  permission check still blocks the merge, stop and give the owner the PR link.
 - Default CLI model is `claude-opus-5-5`; the app uses tiers (`complex` for
   Coach and Judge, `default` for the panel). Commit messages name no models.
